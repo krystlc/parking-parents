@@ -60,12 +60,12 @@ Part 1 is one PR (groups 1 to 6). Part 2 is a second PR on top of it (groups 7 t
 
 ## 9. Final checks (part 2)
 
-- [ ] 9.1 Add the dry run to `pnpm verify`. Verify: it passes on a clean copy without Cloudflare credentials.
-- [ ] 9.2 Add `docs/cutover.md` with the cutover list and the rollback from `design.md`, and a link in the README. Verify: a reviewer finds each of the 9 steps.
-- [ ] 9.3 Search for old platform names and unused packages. Verify: the two search scenarios in `site-delivery`.
-- [ ] 9.4 Remove the word "Nuxt" from the three roadmap lines in `README.md`. Verify: the search for the old platform in `site-delivery` gives no result.
-- [ ] 9.5 Test the scenario "Metadata that is not approved": change the title of `/kit/` in the build. Verify: `pnpm check:baseline` prints `/kit/`, the old title and the new title, and its exit code is not 0.
-- [ ] 9.6 Run `pnpm verify` as one command on a clean copy. Verify: the exit code is 0, and the log shows all its parts.
+- [x] 9.1 Add the dry run to `pnpm verify`. Verify: it passes on a clean copy without Cloudflare credentials.
+- [x] 9.2 Add `docs/cutover.md` with the cutover list and the rollback from `design.md`, and a link in the README. Verify: a reviewer finds each of the 9 steps.
+- [x] 9.3 Search for old platform names and unused packages. Verify: the two search scenarios in `site-delivery`.
+- [x] 9.4 Remove the word "Nuxt" from the three roadmap lines in `README.md`. Verify: the search for the old platform in `site-delivery` gives no result.
+- [x] 9.5 Test the scenario "Metadata that is not approved": change the title of `/kit/` in the build. Verify: `pnpm check:baseline` prints `/kit/`, the old title and the new title, and its exit code is not 0.
+- [x] 9.6 Run `pnpm verify` as one command on a clean copy. Verify: the exit code is 0, and the log shows all its parts.
 
 ## Workflow follow-up
 
