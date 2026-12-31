@@ -1,6 +1,6 @@
 ---
 title: Branchton Park
-description: Hey, it's brand new.
+description: Fenced, shaded park in Thonotosassa with restrooms and paved paths. Full field notes are coming soon.
 fenced: true
 shade: true
 restrooms: true
