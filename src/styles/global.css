@@ -48,6 +48,12 @@
   }
 }
 
+/* The system font stack of the old site. The default of Tailwind is different. */
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
 @theme inline {
   --color-primary: var(--ui-primary);
   --color-primary-50: var(--color-green-50);
@@ -184,7 +190,8 @@
   }
 }
 
-.custom-cluster-icon {
+/* Two classes, because the Leaflet styles set `display: block` */
+.leaflet-marker-icon.custom-cluster-icon {
   background: var(--color-primary-500);
   color: white;
   border-radius: 50%;

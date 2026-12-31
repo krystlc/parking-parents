@@ -43,7 +43,7 @@ const BADGE_VARIANTS = {
 export const badge = (variant: keyof typeof BADGE_VARIANTS = "solid", shape = "rounded-md px-2 py-1") =>
   `font-medium inline-flex items-center text-xs gap-1 ${shape} ${BADGE_VARIANTS[variant]}`;
 
-const CARD = "rounded-lg overflow-hidden ring ring-default divide-y divide-default";
+const CARD = "rounded-lg overflow-hidden ring ring-default";
 export const card = `${CARD} bg-default`;
 export const subtleCard = `${CARD} bg-elevated/50`;
 

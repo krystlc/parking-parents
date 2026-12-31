@@ -13,7 +13,7 @@ const { Content } = await render(report);
 const parkSlug = parkSlugOf(report.id);
 ---
 
-<article class:list={[subtleCard, "max-w-3xl"]}>
+<article class:list={[subtleCard, "max-w-3xl divide-y divide-default"]}>
   <header class="p-4 sm:px-6">
     <h1 class="text-3xl font-bold mb-2">{title}</h1>
     <div class="flex items-center gap-4 text-sm">

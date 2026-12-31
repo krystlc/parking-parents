@@ -7,7 +7,7 @@ const items = [
   { label: "Parks", href: "/parks/" },
   { label: "the Kit", href: "/kit/" },
 ];
-const link = "text-muted hover:text-default transition-colors focus-visible:outline-primary";
+const link = "text-muted hover:text-default transition-colors aria-[current=page]:text-primary focus-visible:outline-primary";
 ---
 
 <footer class:list={[container, "py-24 text-muted"]}>
@@ -36,7 +36,7 @@ const link = "text-muted hover:text-default transition-colors focus-visible:outl
         {
           items.map(({ label, href }) => (
             <li>
-              <a href={href} class={link}>
+              <a href={href} aria-current={href === Astro.url.pathname ? "page" : undefined} class={link}>
                 {label}
               </a>
             </li>

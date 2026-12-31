@@ -19,9 +19,9 @@ const nearby = nearbyParks(Astro.props.park, await getParks());
         <a href={pathOf(park)} class:list={[subtleCard, "block p-4 sm:p-6 transition-all shadow-sm hover:shadow-md"]}>
           <div class="flex justify-between">
             {park.data.title}{" "}
-            <span class={badge()}>{distance.toFixed(1)} km away</span>
+            <div><span class={badge()}>{distance.toFixed(1)} km away</span></div>
           </div>
-          <div class="mt-4 flex flex-wrap gap-1 border-none">
+          <div class="mt-4 flex flex-wrap gap-1">
             {park.data.terrain.map((terrain) => (
               <span class:list={[badge("softInfo"), "capitalize"]}>
                 <TrainTrack class="shrink-0 size-4" />
