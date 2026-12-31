@@ -55,8 +55,8 @@ Part 1 is one PR (groups 1 to 6). Part 2 is a second PR on top of it (groups 7 t
 
 ## 8. Newsletter form (part 2)
 
-- [ ] 8.1 Write the form island and add it to the footer. Verify: component tests for success, failure and a second send, and a browser test with a stub for `/api/newsletter`.
-- [ ] 8.2 Search the client files for secrets. Verify: the canary scenario in `site-delivery`.
+- [x] 8.1 Write the form island and add it to the footer. Verify: component tests for success, failure and a second send, and a browser test with a stub for `/api/newsletter`.
+- [x] 8.2 Search the client files for secrets. Verify: the canary scenario in `site-delivery`.
 
 ## 9. Final checks (part 2)
 

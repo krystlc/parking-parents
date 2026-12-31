@@ -1,6 +1,7 @@
 ---
 import { Heart } from "@lucide/astro";
 import { container } from "../lib/classes.ts";
+import NewsletterForm from "./islands/NewsletterForm.tsx";
 
 const items = [
   { label: "Blog", href: "/blog/" },
@@ -11,7 +12,9 @@ const link = "text-muted hover:text-default transition-colors aria-[current=page
 ---
 
 <footer class:list={[container, "py-24 text-muted"]}>
-  <div class="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-32">
+  <NewsletterForm client:visible />
+
+  <div class="mt-16 grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-32">
     <div class="mx-auto max-w-sm md:max-w-none">
       <p class="mt-4 text-center md:text-left md:text-lg">
         Everything you need for a stress-free outing, from newborn essentials to toddler <i>emergency</i> kits.
