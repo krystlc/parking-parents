@@ -20,7 +20,8 @@ const parks = (await getParks()).map(
 
 <Base title="Find a Park | Parking Parents" fullscreen>
   <main class="flex-1 min-h-0">
-    <ParkExplorer client:only="react" parks={parks} />
-    <noscript><p class="p-8 text-center">The map needs JavaScript. Turn on JavaScript to see the parks.</p></noscript>
+    <ParkExplorer client:only="react" parks={parks}>
+      <p slot="fallback" class="p-8 text-center text-muted">Loading the map. The map needs JavaScript.</p>
+    </ParkExplorer>
   </main>
 </Base>
