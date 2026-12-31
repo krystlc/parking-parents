@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { glob, type Loader } from "astro/loaders";
+import { extractFrontmatter } from "astro/markdown";
 
 /** The text of an unquoted date in the front matter, for example `2026-02-30`. */
 function dateText(file: string): string | undefined {
-  const frontMatter = file.split(/^---\s*$/m)[1];
-  return frontMatter?.match(/^date:\s*(\d{4}-\d{1,2}-\d{1,2})/m)?.[1];
+  return extractFrontmatter(file)?.match(/^date:\s*(\d{4}-\d{1,2}-\d{1,2})/m)?.[1];
 }
 
 /**

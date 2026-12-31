@@ -7,7 +7,7 @@ import { expect, it } from "vitest";
 const ROOT = join(import.meta.dirname, "../..");
 
 /** Reads one report file with `astro sync` and the content rules of this project, in a small copy of the project. */
-async function syncReport(date: string) {
+async function syncReport(date: string, start = "") {
   await mkdir(join(ROOT, "test-results"), { recursive: true });
   const project = await mkdtemp(join(ROOT, "test-results/report-"));
   try {
@@ -17,7 +17,7 @@ async function syncReport(date: string) {
     await mkdir(join(project, "content/parks/test-park"), { recursive: true });
     await writeFile(
       join(project, "content/parks/test-park/report.md"),
-      `---\ntitle: Test report\ndate: ${date}\nvibe: [Quiet]\ndescription: Short.\n---\n\ndate: 2026-01-01\n`,
+      `${start}---\ntitle: Test report\ndate: ${date}\nvibe: [Quiet]\ndescription: Short.\n---\n\ndate: 2026-01-01\n`,
     );
     const { code, output } = await new Promise<{ code: unknown; output: string }>((resolve) => {
       execFile(
@@ -55,3 +55,17 @@ it.concurrent.each(["2026-02-15", '"2026-02-15"', "'2026-02-15'", '"20260215"'])
     expect(store).toContain("2026-02-15");
   },
 );
+
+// The body of the report has the line `date: 2026-01-01`
+it.concurrent("reads the date from the front matter when the file starts with a byte order mark", { timeout: 30_000 }, async () => {
+  const { code, output, store } = await syncReport("2026-02-15", "\uFEFF");
+  expect(code, output).toBe(0);
+  expect(store).toContain("2026-02-15");
+  expect(store).not.toMatch(/"2026-01-01"/);
+});
+
+it.concurrent("stops on an incorrect date when the file starts with a byte order mark", { timeout: 30_000 }, async () => {
+  const { code, output } = await syncReport("2026-02-30", "\uFEFF");
+  expect(code).toBe(1);
+  expect(output).toMatch(/\bdate: Must be a real date/);
+});
