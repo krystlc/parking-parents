@@ -1,0 +1,180 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "./test.ts";
+
+const PARKS = [
+  "Branchton Park",
+  "Cross Creek Park",
+  "Flatwoods Park",
+  "Highland Recreation Complex",
+  "Julian B Lane Riverfront Park",
+];
+const markers = (page: Page) => page.locator(".leaflet-marker-icon");
+const parkMarkers = (page: Page) => page.locator("img.leaflet-marker-icon");
+const clusters = (page: Page) => page.locator(".custom-cluster-icon");
+const filterButton = (page: Page) => page.getByRole("button", { name: "Filter", exact: true });
+const filterPanel = (page: Page) => page.getByRole("dialog", { name: "Find Your Perfect Park" });
+
+/** The sum of the park markers and the numbers in the clusters. */
+async function parkCount(page: Page) {
+  const numbers = await clusters(page).allTextContents();
+  return (await parkMarkers(page).count()) + numbers.reduce((sum, text) => sum + Number(text), 0);
+}
+
+test.describe("map", () => {
+  for (const viewport of [
+    { width: 1280, height: 900 },
+    { width: 390, height: 800 },
+  ]) {
+    test(`shows all parks at the start at ${viewport.width} pixels`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto("/parks/");
+      await expect.poll(() => parkCount(page)).toBe(5);
+      await expect(page.getByText("The map needs JavaScript.")).toHaveCount(0);
+      for (const marker of await markers(page).all()) await expect(marker).toBeInViewport();
+      await expect(page.getByRole("link", { name: "OpenStreetMap" })).toBeInViewport();
+    });
+  }
+
+  test("shows the marker images", async ({ page }) => {
+    await page.goto("/parks/");
+    for (const name of PARKS) await expect(page.getByRole("button", { name })).toBeVisible();
+    const widths = await parkMarkers(page).evaluateAll((images) =>
+      images.map((image) => (image as HTMLImageElement).naturalWidth),
+    );
+    expect(widths).toEqual([25, 25, 25, 25, 25]);
+  });
+
+  test("fits the start view to the filters in the URL", async ({ page }) => {
+    await page.goto("/parks/?q=highland");
+    await expect(parkMarkers(page)).toHaveCount(1);
+    await expect(parkMarkers(page)).toBeInViewport();
+  });
+
+  test("divides a cluster", async ({ page }) => {
+    await page.goto("/parks/");
+    await expect(markers(page)).toHaveCount(5);
+    const zoomOut = page.getByRole("button", { name: "Zoom out" });
+    while ((await clusters(page).count()) === 0) {
+      await zoomOut.click();
+      await page.waitForTimeout(400);
+    }
+    const before = await clusters(page).first().textContent();
+    await clusters(page).first().click();
+    await expect.poll(() => parkMarkers(page).count()).toBeGreaterThan(1);
+    await expect(clusters(page).filter({ hasText: before! })).toHaveCount(0);
+  });
+
+  test("searches as the map moves", async ({ page }) => {
+    await page.goto("/parks/");
+    await expect(markers(page)).toHaveCount(5);
+    await page.locator(".leaflet-container").focus();
+    for (let step = 0; step < 12; step++) {
+      await page.keyboard.press("ArrowUp");
+      await page.waitForTimeout(300);
+    }
+    await expect(markers(page)).toHaveCount(0);
+  });
+
+  test("tells a visitor without JavaScript why there is no map", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/parks/");
+    await expect(page.getByText("The map needs JavaScript.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Blog" })).toBeVisible();
+    await expect(page.getByRole("contentinfo")).toHaveCount(0);
+    await context.close();
+  });
+});
+
+test.describe("filters", () => {
+  test("keeps the surface filter after a reload, and clears it", async ({ page }) => {
+    await page.goto("/parks/");
+    const entries = await page.evaluate(() => history.length);
+    await filterButton(page).click();
+    const paved = page.getByRole("radio", { name: "Paved Paths" });
+    await paved.check();
+    await expect(page).toHaveURL("/parks/?t=paved");
+    expect(await page.evaluate(() => history.length)).toBe(entries);
+
+    await page.reload();
+    await filterButton(page).click();
+    await expect(paved).toBeChecked();
+
+    await page.getByLabel("Search").fill("park");
+    await page.getByRole("checkbox", { name: "Fully Fenced-In" }).check();
+    await expect(page).toHaveURL("/parks/?q=park&f=true&t=paved");
+    await page.getByRole("button", { name: "Clear All Filters" }).click();
+    await expect(page).toHaveURL("/parks/");
+    await expect(paved).not.toBeChecked();
+    await expect(page.getByLabel("Search")).toHaveValue("");
+    await expect(page.getByRole("checkbox", { name: "Fully Fenced-In" })).not.toBeChecked();
+  });
+
+  test("changes the markers", async ({ page }) => {
+    await page.goto("/parks/");
+    await expect(markers(page)).toHaveCount(5);
+    await filterButton(page).click();
+    await page.getByRole("checkbox", { name: "Shaded Play Area" }).check();
+    await expect(markers(page)).toHaveCount(4);
+    await page.getByRole("radio", { name: "Rubber Flooring" }).check();
+    await expect(markers(page)).toHaveCount(0);
+  });
+
+  test("reads an old link", async ({ page }) => {
+    await page.goto("/parks/?q=&f=true&s=false&r=false&sw=false&st=false");
+    await filterButton(page).click();
+    await expect(page.getByRole("checkbox", { name: "Fully Fenced-In" })).toBeChecked();
+    await expect(page.getByRole("checkbox", { name: "Shaded Play Area" })).not.toBeChecked();
+    await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  });
+
+  test("ignores incorrect values", async ({ page }) => {
+    await page.goto("/parks/?f=1&t=lava&q=a&q=b");
+    await filterButton(page).click();
+    await expect(page.getByLabel("Search")).toHaveValue("a");
+    await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
+    await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  });
+});
+
+test.describe("panels", () => {
+  test("closes the filter panel and returns the focus", async ({ page }) => {
+    await page.goto("/parks/");
+    await filterButton(page).press("Enter");
+    await expect(filterPanel(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(filterPanel(page)).toBeHidden();
+    await expect(filterButton(page)).toBeFocused();
+
+    for (const name of ["Close", "Apply"]) {
+      await filterButton(page).click();
+      await filterPanel(page).getByRole("button", { name }).click();
+      await expect(filterPanel(page)).toBeHidden();
+    }
+  });
+
+  test("opens from the left on a wide screen and from the bottom on a small screen", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/parks/");
+    await filterButton(page).click();
+    expect(await filterPanel(page).boundingBox()).toMatchObject({ x: 0, y: 0, height: 900 });
+
+    await page.setViewportSize({ width: 390, height: 800 });
+    const box = (await filterPanel(page).boundingBox())!;
+    expect(box).toMatchObject({ x: 0, width: 390 });
+    expect(box.y).toBeGreaterThan(0);
+    expect(box.y + box.height).toBe(800);
+  });
+
+  test("opens a park from the map", async ({ page }) => {
+    await page.goto("/parks/");
+    await page.getByRole("button", { name: "Highland Recreation Complex" }).click();
+    const preview = page.getByRole("dialog", { name: "Highland Recreation Complex" });
+    for (const text of ["400 Highland Ave", "Fenced", "Shaded", "paved", "Family-oriented recreational center"]) {
+      await expect(preview.getByText(text)).toBeVisible();
+    }
+    await preview.getByRole("link", { name: "View Full Details & Updates" }).click();
+    await expect(page).toHaveURL("/parks/highland-recreation-complex/");
+  });
+});
