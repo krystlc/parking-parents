@@ -14,7 +14,7 @@ Parking Parents is a high-utility discovery platform for parents. It bridges the
 - [x] **TASK-105:** Implement "Distance from me" sorting using the Browser Geolocation API.
 
 ### 📄 Content Architecture (Parks & Field Reports)
-- [x] **TASK-201:** Develop a `Breadcrumb` component with dynamic Nuxt Content path injection (Park > Update).
+- [x] **TASK-201:** Develop a `Breadcrumb` component with dynamic content path injection (Park > Update).
 - [x] **TASK-202:** Implement "Sibling Park" recommendation engine based on proximity or shared tags.
 - [x] **TASK-203:** Build `FieldReportList` component to query child collections by `parkId` in frontmatter.
 - [x] **TASK-204:** Create a "Condition Alert" flag on Park Master pages if a Field Report is < 7 days old.
@@ -27,7 +27,7 @@ Parking Parents is a high-utility discovery platform for parents. It bridges the
 - [x] **TASK-304:** Build a "Copy Checklist" utility for one-click export of bag items to mobile Notes apps.
 
 ### 📈 SEO & Metadata Authority
-- [x] **TASK-401:** Automate OpenGraph (OG) image generation for Park pages using `@nuxtjs/og-image`.
+- [x] **TASK-401:** Automate OpenGraph (OG) image generation for Park pages at build time.
 - [x] **TASK-402:** Standardize JSON-LD Schema.org `Place` and `Review` snippets for Park entities.
 - [x] **TASK-403:** Implement Zod-based frontmatter validation to ensure 100% metadata coverage.
 - [x] **TASK-404:** Configure `sitemap.xml` to prioritize Master Park pages over individual Field Reports.
@@ -38,7 +38,7 @@ Parking Parents is a high-utility discovery platform for parents. It bridges the
 - [x] **TASK-503:** Implement "Save to Favorites" using LocalStorage to encourage user stickiness.
 
 ### 🏗️ Infrastructure & V1.0 Polish
-- [ ] **TASK-601:** Implement `NuxtImg` with a provider (IPX/Cloudinary) for optimized mobile performance.
+- [ ] **TASK-601:** Implement an image component with a provider (IPX/Cloudinary) for optimized mobile performance.
 - [ ] **TASK-602:** Design "Empty States" for search results with "Clear All Filters" quick-actions.
 - [ ] **TASK-603:** Create a "Submit a Correction" form to crowdsource data accuracy from other parents.
 - [ ] **TASK-604:** Configure a basic PWA manifest for offline access to park addresses/details.
@@ -52,6 +52,7 @@ Parking Parents is a high-utility discovery platform for parents. It bridges the
 * **Styling:** Tailwind CSS v4 (colors and prose rules in `src/styles/global.css`)
 * **Content:** Astro content collections, validated with Zod at build time
 * **Map:** Leaflet with Supercluster
+* **Newsletter API:** Hono in a Cloudflare Worker, which also serves the static files, and Resend for the mailing list
 * **Tests:** Vitest and Playwright
 
 ## Setup
@@ -87,6 +88,32 @@ pnpm build
 pnpm preview
 ```
 
+## Newsletter API
+
+`worker/` has the API for the signup form. `pnpm dev` and `pnpm preview` do not start it. To start the built site together with the API on `http://localhost:8787`, make a local file for the secrets and start the Worker:
+
+```bash
+cp .dev.vars.example .dev.vars
+pnpm build
+pnpm exec wrangler dev
+```
+
+Git ignores `.dev.vars`. The example values are not real. With them, a signup with a correct address still sends a request to Resend, and Resend refuses it.
+
+After a change in `wrangler.jsonc`, make the types again:
+
+```bash
+pnpm exec wrangler types worker/worker-configuration.d.ts
+```
+
+## Deploy
+
+A merge does not deploy the Worker. [`docs/cutover.md`](docs/cutover.md) has the steps to move the domain to Cloudflare, and the rollback. This command packages the Worker without a deploy and without an account:
+
+```bash
+pnpm deploy:dry
+```
+
 ## Checks
 
 Run all checks before you open a pull request:
@@ -99,8 +126,9 @@ This command runs these checks in sequence, and stops at the first failure:
 
 | Command | Check |
 | --- | --- |
-| `pnpm check` | Types |
+| `pnpm check` | Types of the site and the Worker |
 | `pnpm test` | Unit and component tests |
 | `pnpm build` | Content rules and build |
 | `pnpm check:baseline` | URLs, metadata, heading ids, links, sitemap and share images, compared with `tests/baseline` |
-| `pnpm test:e2e` | Browser tests against the files in `dist/` |
+| `pnpm test:e2e` | Browser tests against the local Worker with the files in `dist/` |
+| `pnpm deploy:dry` | Package of the Worker, without a deploy |
