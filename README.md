@@ -46,80 +46,61 @@ Parking Parents is a high-utility discovery platform for parents. It bridges the
 ---
 
 ## 🚀 Tech Stack
-* **Framework:** Nuxt 3 (Vue 3)
-* **Styling:** Tailwind CSS v4 (Custom Prose Components)
-* **Content:** Nuxt Content v3 (Collection-based)
-* **UI Components:** Nuxt UI
-* **Validation:** Zod
+
+* **Framework:** Astro 7 with static pages, and React 19 for the interactive parts
+* **Language:** TypeScript (strict)
+* **Styling:** Tailwind CSS v4 (colors and prose rules in `src/styles/global.css`)
+* **Content:** Astro content collections, validated with Zod at build time
+* **Map:** Leaflet with Supercluster
+* **Tests:** Vitest and Playwright
 
 ## Setup
 
-Make sure to install dependencies:
+You need Node 24 (see `.node-version`) and pnpm 11 (see `packageManager` in `package.json`).
 
 ```bash
-# npm
-npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
+pnpm install --frozen-lockfile
 ```
 
-## Development Server
-
-Start the development server on `http://localhost:3000`:
+The browser tests need Chromium. Install it one time:
 
 ```bash
-# npm
-npm run dev
+pnpm exec playwright install chromium
+```
 
-# pnpm
+## Development
+
+Start the development server on `http://localhost:4321`:
+
+```bash
 pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
-## Production
+Parks and field reports are Markdown files in `content/parks/<park>/`. `index.md` is the park, and `<date>.md` is a field report. The rules for the front matter are in `src/lib/schemas.ts`. The build stops when a file breaks a rule.
 
-Build the application for production:
+## Build
+
+Make the static site in `dist/`, and look at it on `http://localhost:4321`:
 
 ```bash
-# npm
-npm run build
-
-# pnpm
 pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
+pnpm preview
 ```
 
-Locally preview production build:
+## Checks
+
+Run all checks before you open a pull request:
 
 ```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
+pnpm verify
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+This command runs these checks in sequence, and stops at the first failure:
+
+| Command | Check |
+| --- | --- |
+| `pnpm check` | Types |
+| `pnpm test` | Unit and component tests |
+| `pnpm build` | Content rules and build |
+| `pnpm check:baseline` | URLs, metadata, heading ids, links, sitemap and share images, compared with `tests/baseline` |
+| `pnpm test:e2e` | Browser tests against the files in `dist/` |
