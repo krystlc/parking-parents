@@ -2,5 +2,8 @@
 import { getViteConfig } from "astro/config";
 
 export default getViteConfig({
-  test: { include: ["tests/unit/**/*.test.{ts,tsx}"] },
+  test: {
+    include: ["tests/{unit,worker}/**/*.test.{ts,tsx}"],
+    setupFiles: ["tests/setup.ts"],
+  },
 });

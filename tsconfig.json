@@ -1,7 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "openspec", ".pnpm-store"],
+  "exclude": ["dist", "openspec", ".pnpm-store", "worker", "tests/worker"],
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react",

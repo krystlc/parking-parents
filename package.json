@@ -10,7 +10,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "astro check && wrangler types worker/worker-configuration.d.ts --check && tsc -p worker",
     "test": "TZ=UTC vitest run && TZ=America/New_York vitest run tests/unit/dates.test.ts",
     "check:baseline": "node scripts/check-baseline.ts",
     "test:e2e": "playwright test",
@@ -26,11 +26,13 @@
     "astro": "7.5.3",
     "date-fns": "4.4.0",
     "github-slugger": "2.0.0",
+    "hono": "5.0.5",
     "leaflet": "1.9.4",
     "lucide-react": "1.96.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-leaflet": "5.0.0",
+    "resend": "6.51.2",
     "satori": "0.67.1",
     "sharp": "0.35.6",
     "supercluster": "9.1.0",
@@ -47,6 +49,7 @@
     "@types/react-dom": "19.3.0",
     "jsdom": "31.3.0",
     "typescript": "6.0.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
   }
 }

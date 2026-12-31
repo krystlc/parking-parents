@@ -1,0 +1,11 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": ["**/*.ts", "../tests/worker/**/*.ts", "../tests/setup.ts"],
+  "exclude": [],
+  "compilerOptions": {
+    "lib": ["ES2024"],
+    "types": [],
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  }
+}
