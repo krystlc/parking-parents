@@ -11,7 +11,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "TZ=UTC vitest run && TZ=America/New_York vitest run tests/unit/dates.test.ts"
+    "test": "TZ=UTC vitest run && TZ=America/New_York vitest run tests/unit/dates.test.ts",
+    "check:baseline": "node scripts/check-baseline.ts"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.5.1",

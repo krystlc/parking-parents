@@ -1,0 +1,546 @@
+{
+  "/": {
+    "title": "Parking Parents",
+    "description": "Search by fencing, shade, terrain, and more. Because a park with a hot slide and no toilets isn't a park—it's a mistake.",
+    "ogTitle": null,
+    "ogDescription": null,
+    "twitterCard": "summary_large_image",
+    "hasOgImage": true,
+    "articleTags": [],
+    "headingIds": [],
+    "jsonLd": []
+  },
+  "/blog/": {
+    "title": null,
+    "description": null,
+    "ogTitle": null,
+    "ogDescription": null,
+    "twitterCard": null,
+    "hasOgImage": false,
+    "articleTags": [],
+    "headingIds": [],
+    "jsonLd": []
+  },
+  "/kit/": {
+    "title": "The Park-Ready Diaper Bag: A Survival Checklist",
+    "description": "Everything you need for a stress-free outing, from newborn essentials to toddler 'emergency' kits.",
+    "ogTitle": null,
+    "ogDescription": null,
+    "twitterCard": "summary_large_image",
+    "hasOgImage": true,
+    "articleTags": [],
+    "headingIds": [
+      "the-park-ready-diaper-bag-a-survival-checklist",
+      "infant",
+      "the-infant-bag",
+      "toddler",
+      "the-clean-dry-kit",
+      "nutrition-hydration",
+      "weather-safety-protection",
+      "the-park-specials-pro-tips",
+      "preschooler",
+      "the-preschooler-bag"
+    ],
+    "jsonLd": []
+  },
+  "/parks/": {
+    "title": null,
+    "description": null,
+    "ogTitle": null,
+    "ogDescription": null,
+    "twitterCard": null,
+    "hasOgImage": false,
+    "articleTags": [],
+    "headingIds": [],
+    "jsonLd": []
+  },
+  "/parks/branchton-park/": {
+    "title": "Branchton Park",
+    "description": "Hey, it's brand new.",
+    "ogTitle": "Branchton Park - Best Parks for Kids",
+    "ogDescription": "Hey, it's brand new.",
+    "twitterCard": "summary_large_image",
+    "hasOgImage": true,
+    "articleTags": [],
+    "headingIds": [],
+    "jsonLd": [
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Parks",
+            "item": "https://parkingparents.com/parks"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Branchton Park",
+            "item": "https://parkingparents.com/parks/branchton-park"
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "Park",
+        "@id": "https://parkingparents.com/parks/branchton-park#park",
+        "name": "Branchton Park",
+        "description": "Hey, it's brand new.",
+        "image": null,
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "15508 Morris Bridge Rd",
+          "addressLocality": "Thonotosassa",
+          "addressRegion": "FL",
+          "postalCode": 33592
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 28.1422896,
+          "longitude": -82.2853778
+        },
+        "amenityFeature": [
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Fenced",
+            "value": "true"
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Restrooms",
+            "value": "true"
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Shaded",
+            "value": "true"
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Stroller Friendly",
+            "value": "true"
+          }
+        ]
+      }
+    ]
+  },
+  "/parks/cross-creek-park/": {
+    "title": "Cross Creek Park",
+    "description": "It's nice.",
+    "ogTitle": "Cross Creek Park - Best Parks for Kids",
+    "ogDescription": "It's nice.",
+    "twitterCard": "summary_large_image",
+    "hasOgImage": true,
+    "articleTags": [],
+    "headingIds": [],
+    "jsonLd": [
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Parks",
+            "item": "https://parkingparents.com/parks"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Cross Creek Park",
+            "item": "https://parkingparents.com/parks/cross-creek-park"
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "Park",
+        "@id": "https://parkingparents.com/parks/cross-creek-park#park",
+        "name": "Cross Creek Park",
+        "description": "It's nice.",
+        "image": null,
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "10310 Lion's Den Drive",
+          "addressLocality": "Tampa",
+          "addressRegion": "FL",
+          "postalCode": 33647
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 28.156576,
+          "longitude": -82.319119
+        },
+        "amenityFeature": [
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Fenced",
+            "value": "true"
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Shaded",
+            "value": "true"
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Stroller Friendly",
+            "value": "true"
+          }
+        ]
+      }
+    ]
+  },
+  "/parks/flatwoods-park/": {
+    "title": "Flatwoods Park",
+    "description": "Wilderness preserve with a 7-mile paved loop road for cycling & skating plus birding & picnic areas.",
+    "ogTitle": "Flatwoods Park - Best Parks for Kids",
+    "ogDescription": "Wilderness preserve with a 7-mile paved loop road for cycling & skating plus birding & picnic areas.",
+    "twitterCard": "summary_large_image",
+    "hasOgImage": true,
+    "articleTags": [],
+    "headingIds": [
+      "restrooms",
+      "terrain",
+      "the-check-off-list"
+    ],
+    "jsonLd": [
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Parks",
+            "item": "https://parkingparents.com/parks"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Flatwoods Park",
+            "item": "https://parkingparents.com/parks/flatwoods-park"
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "Park",
+        "@id": "https://parkingparents.com/parks/flatwoods-park#park",
+        "name": "Flatwoods Park",
+        "description": "Wilderness preserve with a 7-mile paved loop road for cycling & skating plus birding & picnic areas.",
+        "image": null,
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "18205 Bruce B Downs Blvd",
+          "addressLocality": "Tampa",
+          "addressRegion": "FL",
+          "postalCode": 33647
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 28.1140756,
+          "longitude": -82.3064378
+        },
+        "amenityFeature": [
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Restrooms",
+            "value": "true"
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Stroller Friendly",
+            "value": "true"
+          }
+        ]
+      }
+    ]
+  },
+  "/parks/highland-recreation-complex/": {
+    "title": "Highland Recreation Complex",
+    "description": "Family-oriented recreational center with basketball courts, a waterslide & an indoor playground.",
+    "ogTitle": "Highland Recreation Complex - Best Parks for Kids",
+    "ogDescription": "Family-oriented recreational center with basketball courts, a waterslide & an indoor playground.",
+    "twitterCard": "summary_large_image",
+    "hasOgImage": true,
+    "articleTags": [
+      "toddler",
+      "young_child"
+    ],
+    "headingIds": [],
+    "jsonLd": [
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Parks",
+            "item": "https://parkingparents.com/parks"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Highland Recreation Complex",
+            "item": "https://parkingparents.com/parks/highland-recreation-complex"
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "Park",
+        "@id": "https://parkingparents.com/parks/highland-recreation-complex#park",
+        "name": "Highland Recreation Complex",
+        "description": "Family-oriented recreational center with basketball courts, a waterslide & an indoor playground.",
+        "image": null,
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "400 Highland Ave",
+          "addressLocality": "Largo",
+          "addressRegion": "FL",
+          "postalCode": 33770
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 27.9207572,
+          "longitude": -82.7736816
+        },
+        "amenityFeature": [
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Fenced",
+            "value": "true"
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Restrooms",
+            "value": "true"
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Shaded",
+            "value": "true"
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Stroller Friendly",
+            "value": "true"
+          }
+        ]
+      }
+    ]
+  },
+  "/parks/highland-recreation-complex/2026-02-15/": {
+    "title": "Play-It-All at Highland Recreation Complex",
+    "description": "This report is based on a recent visit during a private weekend event.",
+    "ogTitle": "Play-It-All at Highland Recreation Complex - Best Parks for Kids",
+    "ogDescription": "This report is based on a recent visit during a private weekend event.",
+    "twitterCard": "summary_large_image",
+    "hasOgImage": true,
+    "articleTags": [
+      "Quiet"
+    ],
+    "headingIds": [
+      "the-arrival-logistics-safety",
+      "inside-the-play-zone",
+      "amenities-facilities",
+      "security-staff",
+      "the-bottom-line"
+    ],
+    "jsonLd": [
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Parks",
+            "item": "https://parkingparents.com/parks"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Highland Recreation Complex",
+            "item": "https://parkingparents.com/parks/highland-recreation-complex"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "2026 02 15",
+            "item": "https://parkingparents.com/parks/highland-recreation-complex/2026-02-15"
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "Review",
+        "headline": "Play-It-All at Highland Recreation Complex",
+        "description": "This report is based on a recent visit during a private weekend event.",
+        "datePublished": "2026-02-15T00:00:00.000Z",
+        "author": {
+          "@type": "Organization",
+          "name": "Parking Parents"
+        },
+        "itemReviewed": {
+          "@type": "Park",
+          "@id": "https://parkingparents.com/parks/highland-recreation-complex#park",
+          "name": "highland recreation complex"
+        },
+        "reviewRating": {
+          "@type": "Rating",
+          "ratingValue": "5",
+          "bestRating": "5"
+        }
+      }
+    ]
+  },
+  "/parks/julian-b-lane-park/": {
+    "title": "Julian B Lane Riverfront Park",
+    "description": "A riverside gem with massive splash pads, climbing webs, and the best parking hacks for strollers.",
+    "ogTitle": "Julian B Lane Riverfront Park - Best Parks for Kids",
+    "ogDescription": "A riverside gem with massive splash pads, climbing webs, and the best parking hacks for strollers.",
+    "twitterCard": "summary_large_image",
+    "hasOgImage": true,
+    "articleTags": [
+      "toddler",
+      "young_child",
+      "infant",
+      "big_kid"
+    ],
+    "headingIds": [],
+    "jsonLd": [
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Parks",
+            "item": "https://parkingparents.com/parks"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Julian B Lane Park",
+            "item": "https://parkingparents.com/parks/julian-b-lane-park"
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "Park",
+        "@id": "https://parkingparents.com/parks/julian-b-lane-park#park",
+        "name": "Julian B Lane Riverfront Park",
+        "description": "A riverside gem with massive splash pads, climbing webs, and the best parking hacks for strollers.",
+        "image": null,
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "1001 N Blvd",
+          "addressLocality": "Tampa",
+          "addressRegion": "FL",
+          "postalCode": 33607
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 27.9532759,
+          "longitude": -82.4683184
+        },
+        "amenityFeature": [
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Fenced",
+            "value": "true"
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Restrooms",
+            "value": "true"
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Shaded",
+            "value": "true"
+          },
+          {
+            "@type": "LocationFeatureSpecification",
+            "name": "Stroller Friendly",
+            "value": "true"
+          }
+        ]
+      }
+    ]
+  },
+  "/parks/julian-b-lane-park/2026-02-22/": {
+    "title": "Is it Spring yet?",
+    "description": "This report is based on a recent visit during a private weekend event.",
+    "ogTitle": "Is it Spring yet? - Best Parks for Kids",
+    "ogDescription": "This report is based on a recent visit during a private weekend event.",
+    "twitterCard": "summary_large_image",
+    "hasOgImage": true,
+    "articleTags": [
+      "Energetic",
+      "Chill"
+    ],
+    "headingIds": [
+      "the-parking-strategy",
+      "play-zones-water-features",
+      "amenities-logistics",
+      "the-sun-situation",
+      "️-a-note-on-sun-safety",
+      "reflections-for-parents"
+    ],
+    "jsonLd": [
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Parks",
+            "item": "https://parkingparents.com/parks"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Julian B Lane Park",
+            "item": "https://parkingparents.com/parks/julian-b-lane-park"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "2026 02 22",
+            "item": "https://parkingparents.com/parks/julian-b-lane-park/2026-02-22"
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "Review",
+        "headline": "Is it Spring yet?",
+        "description": "This report is based on a recent visit during a private weekend event.",
+        "datePublished": "2026-02-22T00:00:00.000Z",
+        "author": {
+          "@type": "Organization",
+          "name": "Parking Parents"
+        },
+        "itemReviewed": {
+          "@type": "Park",
+          "@id": "https://parkingparents.com/parks/julian-b-lane-park#park",
+          "name": "julian b lane park"
+        },
+        "reviewRating": {
+          "@type": "Rating",
+          "ratingValue": "5",
+          "bestRating": "5"
+        }
+      }
+    ]
+  }
+}
