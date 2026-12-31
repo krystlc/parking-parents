@@ -80,7 +80,7 @@ export default function NewsletterForm() {
               <button
                 type="submit"
                 disabled={status === "pending"}
-                className={`${button("solid", "xl")} absolute end-1 top-1/2 -translate-y-1/2 rounded-full`}
+                className={`${button("solid", "xl")} absolute end-1 top-1/2 -translate-y-1/2 rounded-full!`}
               >
                 Subscribe
               </button>
