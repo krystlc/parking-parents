@@ -1,0 +1,27 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import type { CollectionEntry } from "astro:content";
+import { badge, button, card } from "../lib/classes.ts";
+import { pathOf } from "../lib/content.ts";
+import ReportAge from "./ReportAge.astro";
+
+interface Props {
+  report: CollectionEntry<"reports">;
+}
+const { report } = Astro.props;
+const { title, description, date, vibe } = report.data;
+---
+
+<article class:list={[card, "transition-all shadow-sm hover:shadow-md"]}>
+  <div class="p-4 sm:p-6">
+    <div class="flex justify-between items-start mb-2">
+      <span class="text-xs font-medium text-gray-500 uppercase tracking-wider"><ReportAge date={date} /></span>
+      <div class="flex gap-1">{vibe.slice(0, 2).map((label) => <span class={badge("subtle")}>{label}</span>)}</div>
+    </div>
+    <h3 class="font-bold">{title}</h3>
+    <p class="text-sm text-muted mt-2 line-clamp-2">{description}</p>
+    <a href={pathOf(report)} class:list={[button("soft"), "mt-4"]}>
+      Read Full Report <ArrowRight class="shrink-0 size-5" />
+    </a>
+  </div>
+</article>

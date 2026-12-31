@@ -1,0 +1,17 @@
+---
+interface Props {
+  date: string;
+}
+const { date } = Astro.props;
+---
+
+<time datetime={date} data-report-age>{date}</time>
+
+<script>
+  import { reportAge } from "../lib/dates.ts";
+
+  // The age is from the date of the visit, not from the date of the build
+  for (const element of document.querySelectorAll<HTMLTimeElement>("[data-report-age]")) {
+    element.textContent = reportAge(element.dateTime, new Date());
+  }
+</script>

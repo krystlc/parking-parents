@@ -7,6 +7,9 @@ export type JsonLd = Record<string, unknown>;
 
 export const absoluteUrl = (path: string) => new URL(path, SITE_URL).href;
 
+/** `/kit/` gives `/og/kit.png`. */
+export const shareImagePath = (path: string) => `/og/${path.replace(/^\/|\/$/g, "") || "home"}.png`;
+
 const parkDataId = (slug: string) => `${SITE_URL}/parks/${slug}#park`;
 
 /** JSON for a script element. The text cannot close the element. */

@@ -1,0 +1,46 @@
+---
+import { MapPinned, Sun, Toilet, TrainTrack } from "@lucide/astro";
+import type { CollectionEntry } from "astro:content";
+import { badge, subtleCard } from "../lib/classes.ts";
+import { getParks, pathOf } from "../lib/content.ts";
+import { nearbyParks } from "../lib/geo.ts";
+
+interface Props {
+  park: CollectionEntry<"parks">;
+}
+const nearby = nearbyParks(Astro.props.park, await getParks());
+---
+
+<section>
+  <h3 class="text-xl font-bold mb-4 flex items-center gap-2"><MapPinned class="size-[1em]" /> Nearby Plan B's</h3>
+  <div class="flex flex-col gap-4">
+    {
+      nearby.map(({ park, distance }) => (
+        <a href={pathOf(park)} class:list={[subtleCard, "block p-4 sm:p-6 transition-all shadow-sm hover:shadow-md"]}>
+          <div class="flex justify-between">
+            {park.data.title}
+            <span class={badge()}>{distance.toFixed(1)} km away</span>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-1 border-none">
+            {park.data.terrain.map((terrain) => (
+              <span class:list={[badge("softInfo"), "capitalize"]}>
+                <TrainTrack class="shrink-0 size-4" />
+                {terrain}
+              </span>
+            ))}
+            {park.data.restrooms && (
+              <span class={badge("softInfo")}>
+                <Toilet class="shrink-0 size-4" /> Restrooms
+              </span>
+            )}
+            {!park.data.shade && (
+              <span class={badge("softWarning")}>
+                <Sun class="shrink-0 size-4" /> No shade
+              </span>
+            )}
+          </div>
+        </a>
+      ))
+    }
+  </div>
+</section>

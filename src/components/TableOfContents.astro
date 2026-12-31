@@ -1,0 +1,49 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+const { headings } = Astro.props;
+---
+
+<nav aria-labelledby="toc-title" class="space-y-1" data-toc>
+  <p id="toc-title" class="text-xs font-bold uppercase tracking-widest mb-4">On this page</p>
+  <ul class="space-y-2">
+    {
+      headings.map(({ slug, text }) => (
+        <li>
+          <a
+            href={`#${slug}`}
+            class="text-sm block py-1 border-l-2 pl-4 border-transparent text-muted hover:text-default transition-colors aria-[current]:border-default aria-[current]:font-semibold aria-[current]:text-primary focus-visible:outline-primary"
+          >
+            {text}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc] a")];
+
+  // A heading is active when all of it is in the top 20% of the screen
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        for (const link of links) {
+          if (link.hash === `#${target.id}`) link.setAttribute("aria-current", "true");
+          else link.removeAttribute("aria-current");
+        }
+      }
+    },
+    { rootMargin: "0% 0% -80% 0%", threshold: 1 },
+  );
+
+  for (const link of links) {
+    const heading = document.getElementById(link.hash.slice(1));
+    if (heading) observer.observe(heading);
+  }
+</script>

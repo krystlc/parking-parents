@@ -1,0 +1,30 @@
+---
+import { ArrowLeft } from "@lucide/astro";
+import { render, type CollectionEntry } from "astro:content";
+import { badge, button, subtleCard } from "../lib/classes.ts";
+import { parkSlugOf } from "../lib/content.ts";
+
+interface Props {
+  report: CollectionEntry<"reports">;
+}
+const { report } = Astro.props;
+const { title, date, vibe } = report.data;
+const { Content } = await render(report);
+const parkSlug = parkSlugOf(report.id);
+---
+
+<article class:list={[subtleCard, "max-w-3xl"]}>
+  <header class="p-4 sm:px-6">
+    <h1 class="text-3xl font-bold mb-2">{title}</h1>
+    <div class="flex items-center gap-4 text-sm">
+      <span>📅 <time datetime={date}>{date}</time></span>
+      <div class="flex gap-1">{vibe.map((label) => <span class={badge("soft")}>{label}</span>)}</div>
+    </div>
+  </header>
+  <div class="p-4 sm:p-6 prose"><Content /></div>
+  <footer class="p-4 sm:px-6">
+    <a href={`/parks/${parkSlug}/`} class:list={[button("link"), "mt-8"]}>
+      <ArrowLeft class="shrink-0 size-5" /> Back to {parkSlug.replaceAll("-", " ")}
+    </a>
+  </footer>
+</article>

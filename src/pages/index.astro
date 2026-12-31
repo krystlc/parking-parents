@@ -1,1 +1,23 @@
-<html lang="en"><head><title>x</title></head><body></body></html>
+---
+import Hero from "../components/Hero.astro";
+import Base from "../layouts/Base.astro";
+import { button } from "../lib/classes.ts";
+import { HOME } from "../lib/routes.ts";
+---
+
+<Base {...HOME} shareImage>
+  <main class="container mx-auto">
+    <Hero>
+      <Fragment slot="heading">
+        <img src="/logo.png" alt="Parking Parents" class="w-16 mx-auto" />
+        Park trips without the <em>"Are there restrooms?"</em> panic.
+      </Fragment>
+      We're logging every fenced-in playground, stroller-friendly path, and clean changing table in Tampa, so you can
+      actually enjoy the fresh air.
+      <Fragment slot="actions">
+        <a href="/parks/" class={button()}>Find a Park</a>
+        <a href="/blog/" class={button("ghost")}>See Latest Field Reports</a>
+      </Fragment>
+    </Hero>
+  </main>
+</Base>

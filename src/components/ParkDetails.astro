@@ -1,0 +1,51 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import { badge } from "../lib/classes.ts";
+import { getReports } from "../lib/content.ts";
+import SaveButton from "./islands/SaveButton.tsx";
+import NearbyParks from "./NearbyParks.astro";
+import RecentAlert from "./RecentAlert.astro";
+import ReportAge from "./ReportAge.astro";
+import ReportList from "./ReportList.astro";
+
+interface Props {
+  park: CollectionEntry<"parks">;
+}
+const { park } = Astro.props;
+const { Content } = await render(park);
+const reports = await getReports(park.id);
+const latest = reports[0];
+---
+
+<header class="mb-8">
+  <h1 class="inline text-4xl font-extrabold tracking-tight">{park.data.title}</h1>
+  <SaveButton client:only="react" slug={park.id} />
+  {
+    latest && (
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        {park.data.fenced && <span class={badge()}>Fenced</span>}
+        {park.data.shade && <span class={badge()}>Shaded</span>}
+        <span class="text-sm font-semibold uppercase tracking-wider text-gray-500">Current Vibe:</span>
+        <div class="flex flex-wrap gap-2">
+          {latest.data.vibe.map((label) => (
+            <span class={badge("subtle", "rounded-full px-3 py-1")}>{label}</span>
+          ))}
+        </div>
+        <span class="text-xs text-gray-400 italic">
+          (Reported <ReportAge date={latest.data.date} />)
+        </span>
+      </div>
+    )
+  }
+</header>
+
+<div class="md:grid md:grid-cols-5 gap-8 space-y-8">
+  <div class="md:col-span-3 space-y-4">
+    {latest && <RecentAlert report={latest} />}
+    <section class="prose"><Content /></section>
+  </div>
+  <aside class="md:col-span-2 space-y-8">
+    <ReportList reports={reports} />
+    <NearbyParks park={park} />
+  </aside>
+</div>
