@@ -14,7 +14,8 @@
     "test": "TZ=UTC vitest run && TZ=America/New_York vitest run tests/unit/dates.test.ts",
     "check:baseline": "node scripts/check-baseline.ts",
     "test:e2e": "playwright test",
-    "verify": "pnpm check && pnpm test && pnpm build && pnpm check:baseline && pnpm test:e2e"
+    "deploy:dry": "wrangler deploy --dry-run",
+    "verify": "pnpm check && pnpm test && pnpm build && pnpm check:baseline && pnpm test:e2e && pnpm deploy:dry"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.5.1",

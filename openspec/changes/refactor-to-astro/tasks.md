@@ -48,8 +48,8 @@ Part 1 is one PR (groups 1 to 6). Part 2 is a second PR on top of it (groups 7 t
 
 - [x] 7.1 Add hono, resend and wrangler, `wrangler.jsonc`, `.dev.vars.example`, the generated Worker types and a type check for `worker/`. Verify: `pnpm check` passes and git ignores `.dev.vars`.
 - [x] 7.2 Write the test setup that rejects each `fetch` without a stub, and then the newsletter route. Verify: unit tests for each `newsletter-signup` scenario of the API.
-- [ ] 7.3 Add `deploy:dry` and make the browser tests use `wrangler dev`. Verify: the `site-delivery` scenarios for dry run and API path, and the redirect scenarios in `site-pages`.
-- [ ] 7.4 Test the rate limit with 7 requests that have an incorrect address. Verify: the statuses are 400 five times and then 429 two times.
+- [x] 7.3 Add `deploy:dry` and make the browser tests use `wrangler dev`. Verify: the `site-delivery` scenarios for dry run and API path, and the redirect scenarios in `site-pages`.
+- [x] 7.4 Test the rate limit with 7 requests that have an incorrect address. Verify: the statuses are 400 five times and then 429 two times.
 - [x] 7.5 Make the report loader find the front matter with the same rule as Astro (`extractFrontmatter`), or accept only text dates. Verify: a unit test with a byte order mark at the file start and a `date:` line in the body never gives the date from the body.
 - [x] 7.6 Keep the Save button visible when the browser blocks storage. Verify: a component test in which access to `localStorage` throws shows the button in the state that is not saved.
 
