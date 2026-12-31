@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import SaveButton from "../../src/components/islands/SaveButton.tsx";
 
 const KEY = "park-scout-favorites";
@@ -9,6 +9,7 @@ const isSaved = () => button().getAttribute("aria-pressed") === "true";
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   localStorage.clear();
 });
 
@@ -38,4 +39,15 @@ it("works with damaged storage", () => {
   expect(isSaved()).toBe(false);
   fireEvent.click(button());
   expect(isSaved()).toBe(true);
+});
+
+it("stays visible and not saved when the browser blocks storage", () => {
+  const access = vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+    throw new DOMException("Access is denied for this document.", "SecurityError");
+  });
+  render(<SaveButton slug="branchton-park" />);
+  expect(isSaved()).toBe(false);
+  fireEvent.click(button());
+  expect(isSaved()).toBe(false);
+  expect(access).toHaveBeenCalledTimes(2);
 });

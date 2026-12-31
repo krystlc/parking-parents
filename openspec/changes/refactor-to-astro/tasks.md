@@ -51,7 +51,7 @@ Part 1 is one PR (groups 1 to 6). Part 2 is a second PR on top of it (groups 7 t
 - [ ] 7.3 Add `deploy:dry` and make the browser tests use `wrangler dev`. Verify: the `site-delivery` scenarios for dry run and API path, and the redirect scenarios in `site-pages`.
 - [ ] 7.4 Test the rate limit with 7 requests that have an incorrect address. Verify: the statuses are 400 five times and then 429 two times.
 - [x] 7.5 Make the report loader find the front matter with the same rule as Astro (`extractFrontmatter`), or accept only text dates. Verify: a unit test with a byte order mark at the file start and a `date:` line in the body never gives the date from the body.
-- [ ] 7.6 Keep the Save button visible when the browser blocks storage. Verify: a component test in which access to `localStorage` throws shows the button in the state that is not saved.
+- [x] 7.6 Keep the Save button visible when the browser blocks storage. Verify: a component test in which access to `localStorage` throws shows the button in the state that is not saved.
 
 ## 8. Newsletter form (part 2)
 
