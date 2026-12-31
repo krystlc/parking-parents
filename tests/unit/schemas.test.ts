@@ -54,11 +54,11 @@ describe("park rules", () => {
 });
 
 describe("report rules", () => {
-  it.each(["20260215", "2026-02-15", new Date("2026-02-15")])("accepts the date %s", (date) => {
+  it.each(["20260215", "2026-02-15"])("accepts the date %s", (date) => {
     expect(reportSchema.parse({ ...report, date }).date).toBe("2026-02-15");
   });
 
-  it.each(["2026-02-30", "20260230", "Feb 15", "2026-2-15"])("rejects the date %s", (date) => {
+  it.each(["2026-02-30", "20260230", "Feb 15", "2026-2-15", new Date("2026-02-15")])("rejects the date %s", (date) => {
     expect(errorPaths(reportSchema.safeParse({ ...report, date }))).toEqual(["date"]);
   });
 

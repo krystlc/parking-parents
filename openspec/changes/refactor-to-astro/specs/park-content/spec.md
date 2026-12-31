@@ -34,7 +34,7 @@ The build SHALL reject a field report that breaks these rules: title 5 to 70 cha
 - **THEN** each value becomes `2026-02-15`
 
 #### Scenario: Date that does not exist
-- **WHEN** the date is `"2026-02-30"`
+- **WHEN** the date is `"2026-02-30"` or an unquoted `2026-02-30`
 - **THEN** the build stops with an error that names the file and `date`
 
 ### Requirement: Heading anchors stay the same

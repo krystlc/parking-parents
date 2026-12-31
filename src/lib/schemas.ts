@@ -32,11 +32,13 @@ export const parkSchema = z.object({
   featuredImage: z.url().optional(),
 });
 
-/** Accepts `YYYYMMDD`, `YYYY-MM-DD` and a YAML date. Gives `YYYY-MM-DD`. */
+const DATE_RULE = "Must be a real date in the form YYYY-MM-DD or YYYYMMDD";
+
+/** Accepts `YYYYMMDD` and `YYYY-MM-DD`. Gives `YYYY-MM-DD`. The loader gives an unquoted YAML date as text. */
 const reportDate = z
-  .union([z.string(), z.date().transform((date) => date.toISOString().slice(0, 10))])
+  .string({ message: DATE_RULE })
   .transform((value) => value.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3"))
-  .pipe(z.iso.date({ message: "Must be a real date in the form YYYY-MM-DD or YYYYMMDD" }));
+  .pipe(z.iso.date({ message: DATE_RULE }));
 
 export const reportSchema = z.object({
   title: z.string().min(5).max(70),
