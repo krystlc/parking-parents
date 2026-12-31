@@ -213,6 +213,11 @@ The radius base is 0.25rem and the container is 80rem.
 11. Share images are 1200 by 600 pixels, not 2400 by 1200, and have new URLs.
 12. The sitemap has no `lastmod`, image or style sheet entries, and its URLs end with a slash.
 13. The 404 page has the site header.
+14. The footer has no newsletter form until part 2.
+15. The map fits the screen, and its attribution is visible. On the old site, the attribution was below the edge of the screen.
+16. The map page shows a text while the map loads.
+17. The label row can wrap to a second line on a narrow screen.
+18. The header of a field report is one line shorter at 390 pixels, because the date is short (difference 5).
 
 ### 13. Defects in the present site
 

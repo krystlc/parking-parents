@@ -4,7 +4,7 @@ Part 1 is one PR (groups 1 to 6). Part 2 is a second PR on top of it (groups 7 t
 
 ## 1. Project base (part 1)
 
-- [ ] 1.1 Take screenshots of the 11 live pages at 390 and 1280 pixels, in light and dark mode, and keep them outside the repository. Verify: 44 files.
+- [x] 1.1 Take screenshots of the 11 live pages at 390 and 1280 pixels, in light and dark mode, and keep them outside the repository. Verify: 44 files.
 - [x] 1.2 Delete the Nuxt, Vue and Netlify files and packages. Add the part 1 packages from the version table in `design.md`, `.node-version`, `engines`, `packageManager` and `pnpm-workspace.yaml`. Verify: `pnpm install --frozen-lockfile` passes two times without a lockfile change.
 - [x] 1.3 Add `astro.config.ts`, a strict `tsconfig.json`, `global.css` with the color names and the `prose` rules, and the scripts `dev`, `build`, `check` and `test`. Verify: `pnpm check` and `pnpm build` pass with one empty page.
 - [x] 1.4 Replace the stack, setup, development and build sections of `README.md`, and update `.gitignore`. Verify: each command in the README runs as written.
@@ -42,7 +42,7 @@ Part 1 is one PR (groups 1 to 6). Part 2 is a second PR on top of it (groups 7 t
 
 - [x] 6.1 Add Playwright with `astro preview` as the server, blocked map tiles, and tests for the map, filters, URL, panel, preview, favorites, table of contents and copy. Verify: `pnpm test:e2e` passes 3 times in sequence.
 - [x] 6.2 Add `pnpm verify` with check, test, build, baseline check and browser tests. Verify: it passes on a clean copy.
-- [ ] 6.3 Compare new screenshots with the screenshots from 1.1. Verify: the PR lists each difference, and each one is in decision 12 or is corrected.
+- [x] 6.3 Compare new screenshots with the screenshots from 1.1. Verify: the PR lists each difference, and each one is in decision 12 or is corrected.
 
 ## 7. Worker and API (part 2)
 
@@ -50,6 +50,8 @@ Part 1 is one PR (groups 1 to 6). Part 2 is a second PR on top of it (groups 7 t
 - [ ] 7.2 Write the test setup that rejects each `fetch` without a stub, and then the newsletter route. Verify: unit tests for each `newsletter-signup` scenario of the API.
 - [ ] 7.3 Add `deploy:dry` and make the browser tests use `wrangler dev`. Verify: the `site-delivery` scenarios for dry run and API path, and the redirect scenarios in `site-pages`.
 - [ ] 7.4 Test the rate limit with 7 requests that have an incorrect address. Verify: the statuses are 400 five times and then 429 two times.
+- [ ] 7.5 Make the report loader find the front matter with the same rule as Astro (`extractFrontmatter`), or accept only text dates. Verify: a unit test with a byte order mark at the file start and a `date:` line in the body never gives the date from the body.
+- [ ] 7.6 Keep the Save button visible when the browser blocks storage. Verify: a component test in which access to `localStorage` throws shows the button in the state that is not saved.
 
 ## 8. Newsletter form (part 2)
 
@@ -61,6 +63,9 @@ Part 1 is one PR (groups 1 to 6). Part 2 is a second PR on top of it (groups 7 t
 - [ ] 9.1 Add the dry run to `pnpm verify`. Verify: it passes on a clean copy without Cloudflare credentials.
 - [ ] 9.2 Add `docs/cutover.md` with the cutover list and the rollback from `design.md`, and a link in the README. Verify: a reviewer finds each of the 9 steps.
 - [ ] 9.3 Search for old platform names and unused packages. Verify: the two search scenarios in `site-delivery`.
+- [ ] 9.4 Remove the word "Nuxt" from the three roadmap lines in `README.md`. Verify: the search for the old platform in `site-delivery` gives no result.
+- [ ] 9.5 Test the scenario "Metadata that is not approved": change the title of `/kit/` in the build. Verify: `pnpm check:baseline` prints `/kit/`, the old title and the new title, and its exit code is not 0.
+- [ ] 9.6 Run `pnpm verify` as one command on a clean copy. Verify: the exit code is 0, and the log shows all its parts.
 
 ## Workflow follow-up
 
