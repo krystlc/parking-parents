@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+/* Color names. A new theme changes only this file. */
+:root {
+  color-scheme: light;
+  --ui-container: 80rem;
+  --ui-primary: var(--color-green-500);
+  --ui-info: var(--color-blue-500);
+  --ui-secondary: var(--color-blue-500);
+  --ui-warning: var(--color-yellow-500);
+  --ui-text-dimmed: var(--color-slate-400);
+  --ui-text-muted: var(--color-slate-500);
+  --ui-text-toned: var(--color-slate-600);
+  --ui-text: var(--color-slate-700);
+  --ui-text-highlighted: var(--color-slate-900);
+  --ui-text-inverted: var(--color-white);
+  --ui-bg: var(--color-white);
+  --ui-bg-muted: var(--color-slate-50);
+  --ui-bg-elevated: var(--color-slate-100);
+  --ui-bg-accented: var(--color-slate-200);
+  --ui-bg-inverted: var(--color-slate-900);
+  --ui-border: var(--color-slate-200);
+  --ui-border-muted: var(--color-slate-200);
+  --ui-border-accented: var(--color-slate-300);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ui-primary: var(--color-green-400);
+    --ui-info: var(--color-blue-400);
+    --ui-secondary: var(--color-blue-400);
+    --ui-warning: var(--color-yellow-400);
+    --ui-text-dimmed: var(--color-slate-500);
+    --ui-text-muted: var(--color-slate-400);
+    --ui-text-toned: var(--color-slate-300);
+    --ui-text: var(--color-slate-200);
+    --ui-text-highlighted: var(--color-white);
+    --ui-text-inverted: var(--color-slate-900);
+    --ui-bg: var(--color-slate-900);
+    --ui-bg-muted: var(--color-slate-800);
+    --ui-bg-elevated: var(--color-slate-800);
+    --ui-bg-accented: var(--color-slate-700);
+    --ui-bg-inverted: var(--color-white);
+    --ui-border: var(--color-slate-800);
+    --ui-border-muted: var(--color-slate-700);
+    --ui-border-accented: var(--color-slate-700);
+  }
+}
+
+@theme inline {
+  --color-primary: var(--ui-primary);
+  --color-primary-50: var(--color-green-50);
+  --color-primary-500: var(--color-green-500);
+  --color-primary-900: var(--color-green-900);
+  --color-info: var(--ui-info);
+  --color-secondary: var(--ui-secondary);
+  --color-warning: var(--ui-warning);
+
+  --text-color-dimmed: var(--ui-text-dimmed);
+  --text-color-muted: var(--ui-text-muted);
+  --text-color-toned: var(--ui-text-toned);
+  --text-color-default: var(--ui-text);
+  --text-color-highlighted: var(--ui-text-highlighted);
+  --text-color-inverted: var(--ui-text-inverted);
+
+  --background-color-default: var(--ui-bg);
+  --background-color-muted: var(--ui-bg-muted);
+  --background-color-elevated: var(--ui-bg-elevated);
+  --background-color-accented: var(--ui-bg-accented);
+  --background-color-inverted: var(--ui-bg-inverted);
+
+  --border-color-default: var(--ui-border);
+  --border-color-muted: var(--ui-border-muted);
+  --border-color-accented: var(--ui-border-accented);
+  --divide-color-default: var(--ui-border);
+  --ring-color-default: var(--ui-border);
+  --ring-color-accented: var(--ui-border-accented);
+  --ring-color-inverted: var(--ui-bg-inverted);
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop {
+    border-color: var(--ui-border);
+  }
+
+  body {
+    @apply antialiased text-default bg-default;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility prose {
+  & h1 {
+    @apply text-4xl font-extrabold tracking-tight mb-8 mt-4;
+  }
+  & h2 {
+    @apply text-2xl font-bold mt-10 mb-4 pb-2 scroll-mt-4;
+  }
+  & h3 {
+    @apply text-xl font-semibold mt-8 mb-4;
+  }
+
+  & p {
+    @apply leading-relaxed mb-4 text-muted;
+  }
+
+  & ul {
+    @apply list-disc list-outside mb-6 space-y-2 pl-8 text-muted;
+  }
+  & ol {
+    @apply list-decimal list-outside mb-6 space-y-2 ml-4;
+  }
+  & li {
+    @apply pl-2;
+  }
+
+  & blockquote {
+    @apply border-l-4 border-primary-500 bg-primary-50/50 dark:bg-primary-900/10
+      py-4 px-6 my-8 rounded-r-lg italic;
+
+    & p {
+      @apply mb-0 text-default;
+    }
+  }
+
+  & img {
+    @apply rounded-2xl shadow-md my-8;
+  }
+
+  & hr {
+    @apply my-8 border-muted;
+  }
+
+  & td {
+    @apply leading-relaxed mb-4 text-muted first:pr-8 border border-muted p-2;
+  }
+}
+
+/* Side panels: from the bottom on a small screen, from the side on a wide screen. */
+.panel {
+  @apply fixed m-0 max-h-full max-w-none bg-default text-default divide-y divide-default
+    inset-x-0 top-auto bottom-0 w-full overflow-y-auto focus:outline-none;
+
+  &::backdrop {
+    background: color-mix(in oklab, var(--ui-bg-elevated) 75%, transparent);
+  }
+
+  @variant sm {
+    @apply inset-y-0 h-full max-w-md ring ring-default shadow-lg;
+  }
+}
+.panel-left {
+  @apply sm:left-0 sm:right-auto md:max-w-lg;
+}
+.panel-right {
+  @apply sm:left-auto sm:right-0 md:max-w-sm;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel[open] {
+    animation: panel-in 200ms ease-in-out;
+    --panel-from: 0 100%;
+
+    @variant sm {
+      --panel-from: 100% 0;
+    }
+  }
+  .panel-left[open] {
+    @variant sm {
+      --panel-from: -100% 0;
+    }
+  }
+}
+@keyframes panel-in {
+  from {
+    translate: var(--panel-from);
+  }
+}
+
+.custom-cluster-icon {
+  background: var(--color-primary-500);
+  color: white;
+  border-radius: 50%;
+  border: 2px solid white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
