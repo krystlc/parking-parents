@@ -3,6 +3,8 @@
   "name": "parking-parents",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
+  // The checks send no usage data to Cloudflare
+  "send_metrics": false,
   // The static files. Only paths below /api/ start the Worker code.
   "assets": {
     "directory": "./dist",

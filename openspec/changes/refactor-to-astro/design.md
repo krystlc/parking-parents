@@ -245,8 +245,8 @@ The radius base is 0.25rem and the container is 80rem.
 
 ## Risks / Trade-offs
 
-- [A merge to `main` starts a Netlify build of the live site] → Stop automatic publishing in Netlify before the first merge. See the migration plan.
-- [Large review] → Two PRs. See the migration plan.
+- [A merge to `main` starts a Netlify build of the live site] → Stop automatic publishing in Netlify before the merge. See the migration plan.
+- [Large review] → Two parts, each with its own validation, in one PR. See the migration plan.
 - [The look is different] → The reviewer compares screenshots of each page at 390 and 1280 pixels, in light and dark mode, with the live site.
 - [The rate limit is not exact and is separate in each location] → It is sufficient for one form. Turnstile is the next step.
 - [Tests could reach Resend] → A test setup file rejects each `fetch` without a stub. `.dev.vars.example` has values that are not real. With `wrangler dev`, send only incorrect addresses.
@@ -254,18 +254,18 @@ The radius base is 0.25rem and the container is 80rem.
 
 ## Migration Plan
 
-**Two parts.** Recommendation: two PRs, because one PR has all pages and also the security-relevant API.
+**Two parts, one PR.** The first plan was two PRs, to keep the security-relevant API apart from the pages. One PR now replaces them. Reason: with two PRs, `main` has a state without the signup form between the merges. The two parts stay separate in the commits and in the validation. Difference 14 in decision 12 thus never gets to `main`.
 
 - Part 1: the Astro site without the newsletter form. It removes Nuxt and Netlify. It works as a static site, and all checks other than the API checks pass.
 - Part 2: the Worker, the API, the newsletter form, the dry run and the cutover text. Its base is part 1.
 
 A part that keeps Nuxt and moves only the logic was rejected: it adds changes to Vue code that part 1 then deletes.
 
-**Before the first merge:** a person with Netlify access stops automatic publishing. The live site then stays on its last deploy.
+**Before the merge:** a person with Netlify access stops automatic publishing. The live site then stays on its last deploy.
 
 **Cutover list, for later and not in this ticket:**
 
-1. Merge both parts. Keep the time between the merges short.
+1. Merge the PR.
 2. Select the Cloudflare account and make sure that `parkingparents.com` is a zone in it.
 3. Set `RESEND_API_KEY` and `RESEND_AUDIENCE_ID` with `wrangler secret put`. Use a new key, and delete the old key after the cutover.
 4. Deploy to the `workers.dev` address. Run the route checks against it.
