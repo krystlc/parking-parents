@@ -124,3 +124,20 @@ for (const width of [320, 1024]) {
     }
   });
 }
+
+for (const [path, name] of [
+  ["/parks/highland-recreation-complex/2026-02-15/", "Amenities & Facilities"],
+  ["/parks/julian-b-lane-park/2026-02-22/", "Amenities & Logistics"],
+] as const) {
+  test(`scrolls the table of ${path} with the keyboard`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(path);
+    await page.addStyleTag({ content: "html { font-size: 200% }" });
+    const region = page.getByRole("region", { name, exact: true });
+    await expect(region.getByRole("table")).toBeVisible();
+    await region.focus();
+    await expect(region).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  });
+}

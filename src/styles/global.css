@@ -305,11 +305,6 @@
     @apply my-8;
   }
 
-  /* A wide table scrolls in its own box */
-  & table {
-    @apply block overflow-x-auto;
-  }
-
   & td {
     @apply mb-4 text-on-surface-variant first:pr-8 border p-2;
   }
