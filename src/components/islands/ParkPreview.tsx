@@ -18,7 +18,6 @@ export default function ParkPreview({ open, onClose, park, marker }: Props) {
     <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
       <SheetContent
         side="right"
-        className="max-sm:max-h-[40vh]"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           marker?.focus();
@@ -27,14 +26,14 @@ export default function ParkPreview({ open, onClose, park, marker }: Props) {
         {park && (
           <div className="px-4 pt-9 pb-4 space-y-4">
             <div className="flex justify-between items-start">
-              <div>
+              <div className="wrap-anywhere">
                 <SheetTitle>{park.title}</SheetTitle>
                 <p>{park.street}</p>
               </div>
               <SheetCloseIcon />
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {park.fenced && <span className={badgeVariants({ variant: "outline" })}>Fenced</span>}
               {park.shade && <span className={badgeVariants({ variant: "outline" })}>Shaded</span>}
               {park.terrain.map((terrain) => (

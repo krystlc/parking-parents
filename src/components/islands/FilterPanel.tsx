@@ -92,7 +92,7 @@ export default function FilterPanel({ filters, onChange }: Props) {
           </div>
         </div>
 
-        <div className="p-4 sm:px-6 flex justify-between items-center border-b">
+        <div className="p-4 sm:px-6 flex flex-wrap gap-2 justify-between items-center border-b">
           <Button variant="secondary" onClick={() => onChange(DEFAULT_FILTERS)}>
             Clear All Filters
           </Button>
