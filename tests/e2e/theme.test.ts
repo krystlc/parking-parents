@@ -34,6 +34,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
 
     test("is sufficient in the open sheets", async ({ page }) => {
+      await page.setViewportSize({ width: 1000, height: 720 });
       await page.goto("/parks/");
       await openFilter(page);
       await expect(page.getByRole("dialog", { name: "Find Your Perfect Park" })).toBeVisible();
@@ -106,6 +107,7 @@ test("sends no request to a different host", async ({ page }) => {
 test("moves the filter panel only when the visitor permits motion", async ({ page }) => {
   const panel = page.getByRole("dialog", { name: "Find Your Perfect Park" });
   const animations = () => panel.evaluate((element) => element.getAnimations().length);
+  await page.setViewportSize({ width: 1000, height: 720 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/parks/");
   await openFilter(page);
@@ -155,4 +157,99 @@ test("gives a card with a link a shadow only on hover", async ({ page }) => {
   await expect(card).toHaveCSS("box-shadow", "none");
   await card.hover();
   await expect(card).not.toHaveCSS("box-shadow", "none");
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`has sufficient contrast with a floating preview in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/parks/");
+    await page.getByRole("button", { name: "Highland Recreation Complex" }).click();
+    await expect(page.getByRole("dialog", { name: "Highland Recreation Complex" })).toBeVisible();
+    expect(await lowContrast(page)).toEqual([]);
+  });
+
+  test(`has a visible ring and field border on the newsletter band in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto("/");
+    const footer = page.getByRole("contentinfo");
+    await footer.scrollIntoViewIfNeeded();
+    await expect(footer.locator("astro-island:not([ssr])")).toHaveCount(1);
+    const field = footer.getByLabel("Email");
+    const button = footer.getByRole("button", { name: "Subscribe" });
+    await field.focus();
+    await page.keyboard.press("Tab");
+    await expect(button).toBeFocused();
+    await expect(button).toHaveCSS("outline-width", "2px");
+
+    /** The contrast of a color of the element with the color behind the element. */
+    const contrast = (element: typeof field, property: "outlineColor" | "borderTopColor") =>
+      element.evaluate((node, name) => {
+        const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+        const luminance = (color: string) => {
+          context.clearRect(0, 0, 1, 1);
+          context.fillStyle = color;
+          context.fillRect(0, 0, 1, 1);
+          const [red, green, blue] = [...context.getImageData(0, 0, 1, 1).data].map((value) => {
+            const part = value / 255;
+            return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!;
+        };
+        let band = node.parentElement!;
+        while (getComputedStyle(band).backgroundColor === "rgba(0, 0, 0, 0)") band = band.parentElement!;
+        const [low, high] = [getComputedStyle(node)[name], getComputedStyle(band).backgroundColor]
+          .map(luminance)
+          .sort((a, b) => a - b);
+        return (high! + 0.05) / (low! + 0.05);
+      }, property);
+    await expect.poll(() => contrast(button, "outlineColor")).toBeGreaterThanOrEqual(3);
+    expect(await contrast(field, "borderTopColor")).toBeGreaterThanOrEqual(3);
+  });
+}
+
+test.describe("corrections of the theme", () => {
+  test.use({ viewport: { width: 1000, height: 720 } });
+
+  test("keeps the focus in the sheet during a press on the overlay", async ({ page }) => {
+    await page.goto("/parks/");
+    await openFilter(page);
+    await expect(page.getByRole("dialog")).toBeVisible();
+    const isPrevented = await page.evaluate(() => {
+      // The overlay is the element at the right edge, next to the panel
+      const overlay = document.elementFromPoint(innerWidth - 5, innerHeight / 2)!;
+      const event = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+      overlay.dispatchEvent(event);
+      return {
+        isOverlay: overlay.closest("[role=dialog], .leaflet-container") === null,
+        prevented: event.defaultPrevented,
+      };
+    });
+    expect(isPrevented).toEqual({ isOverlay: true, prevented: true });
+  });
+
+  test("shows the usual ring on the map", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/parks/");
+    const map = page.locator(".leaflet-container");
+    await page.getByRole("banner").getByRole("link").last().focus();
+    await map.focus();
+    await expect(map).toHaveCSS("outline-color", "rgb(157, 60, 94)");
+    await expect(map).toHaveCSS("outline-style", "solid");
+    await expect(map).toHaveCSS("box-shadow", "none");
+  });
+
+  test("gives the sheets no shadow", async ({ page }) => {
+    await page.goto("/parks/");
+    await openFilter(page);
+    await expect(page.getByRole("dialog")).toHaveCSS("box-shadow", "none");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Highland Recreation Complex" }).click();
+    await expect(page.getByRole("dialog", { name: "Highland Recreation Complex" })).toHaveCSS("box-shadow", "none");
+  });
+
+  test("shows the copyright line in bold", async ({ page }) => {
+    await page.goto("/kit/");
+    await expect(page.getByText("© ParkingParents.com")).toHaveCSS("font-weight", "700");
+  });
 });

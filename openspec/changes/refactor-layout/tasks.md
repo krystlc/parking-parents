@@ -26,9 +26,9 @@ One PR. Groups 1 to 5 are in sequence. No task deploys, or sends a request to Re
 
 ## 4. Theme tests and sizes
 
-- [ ] 4.1 Add the four tests for the theme corrections, and the contrast test with the floating preview. Verify: they fail with faults 9, 10, 11, 12 and 14.
-- [ ] 4.2 Add the width tests at five widths and with 200% text, and correct the pages. Verify: they pass, and fail with fault 13.
-- [ ] 4.3 Compare the script sizes and the island count with the spec. Verify: the commands in the spec.
+- [x] 4.1 Add the four tests for the theme corrections, and the contrast test with the floating preview. Verify: they fail with faults 9, 10, 11, 12 and 14.
+- [x] 4.2 Add the width tests at five widths and with 200% text, and correct the pages. Verify: they pass, and fail with fault 13.
+- [x] 4.3 Compare the script sizes and the island count with the spec. Verify: the commands in the spec.
 
 ## 5. Checks
 
