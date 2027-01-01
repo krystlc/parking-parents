@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import type { Page } from "@playwright/test";
 import { expect, test } from "./test.ts";
 
 const routes = readFileSync("tests/baseline/routes.txt", "utf8").split("\n");
@@ -58,19 +59,50 @@ for (const width of [320, 768]) {
   });
 }
 
-for (const width of [320, 390, 768, 1024, 1440]) {
+/** The text that is outside an ancestor with a background, a border or a clip. A box with a scroll bar shows all its text. */
+const cutText = (page: Page) =>
+  page.evaluate(() => {
+    const cut = new Set<string>();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement!;
+      const isForScreenReader = (element: Element | null): boolean =>
+        element !== null && (getComputedStyle(element).clipPath !== "none" || isForScreenReader(element.parentElement));
+      if (!node.textContent!.trim() || !parent.checkVisibility() || isForScreenReader(parent)) continue;
+      if (parent.closest("script, style, .leaflet-container")) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const lines = [...range.getClientRects()];
+      for (let box: Element = parent; box !== document.body; box = box.parentElement!) {
+        const style = getComputedStyle(box);
+        if (style.display === "inline" || style.display === "contents") continue;
+        if (style.overflowX === "auto") break;
+        const isBox =
+          style.backgroundColor !== "rgba(0, 0, 0, 0)" || style.borderRightWidth !== "0px" || style.overflowX !== "visible";
+        const { left, right } = box.getBoundingClientRect();
+        if (isBox && lines.some((line) => line.left < left - 1 || line.right > right + 1)) cut.add(node.textContent!.trim());
+      }
+    }
+    return [...cut];
+  });
+
+for (const width of [320, 360, 390, 768, 1024, 1440]) {
   for (const text of ["100%", "200%"]) {
     test(`has no page that is wider than ${width} pixels with a text size of ${text}`, async ({ page }) => {
+      // In this week the alert with a recent report is visible
+      await page.clock.setFixedTime(new Date("2026-02-25T12:00:00-05:00"));
       await page.setViewportSize({ width, height: 800 });
       for (const path of pages) {
         await page.goto(path);
         await page.waitForLoadState("networkidle");
         await page.addStyleTag({ content: `html { font-size: ${text} }` });
+        await page.evaluate(() => document.fonts.ready);
         // On the map page, the body hides its overflow
         const pageWidth = await page.evaluate(() =>
           Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
         );
         expect.soft(pageWidth, path).toBeLessThanOrEqual(width);
+        expect.soft(await cutText(page), path).toEqual([]);
       }
     });
   }

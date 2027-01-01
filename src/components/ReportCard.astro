@@ -16,9 +16,9 @@ const { title, description, date, vibe } = report.data;
 
 <Card as="article" interactive>
   <div class="p-4 sm:p-6">
-    <div class="flex justify-between items-start mb-2">
+    <div class="flex flex-wrap justify-between items-start gap-x-2 gap-y-1 mb-2">
       <span class="font-mono text-mono-sm uppercase text-on-surface-variant"><ReportAge date={date} /></span>
-      <div class="flex gap-1">{vibe.slice(0, 2).map((label) => <span class={badgeVariants({ variant: "tertiary" })}>{label}</span>)}</div>
+      <div class="flex flex-wrap gap-1">{vibe.slice(0, 2).map((label) => <span class={badgeVariants({ variant: "tertiary" })}>{label}</span>)}</div>
     </div>
     <h3 class="text-headline-sm">{title}</h3>
     <p class="text-on-surface-variant mt-2 line-clamp-2">{description}</p>

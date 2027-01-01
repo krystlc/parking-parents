@@ -12,15 +12,15 @@ const { report } = Astro.props;
 ---
 
 <div hidden data-recent-alert={report.data.date} class="mb-6">
-  <div class="rounded-lg p-4 flex gap-2.5 bg-secondary-container text-on-secondary-container">
+  <div class="rounded-lg p-4 flex flex-wrap gap-2.5 bg-secondary-container text-on-secondary-container">
     <TriangleAlert class="shrink-0 size-5" />
-    <div class="min-w-0 flex-1">
+    <div class="min-w-0 flex-[1_1_10rem]">
       <p class="text-title-md">Recent Field Update</p>
       <p class="mt-1">
         A parent shared a fresh update for this park on {shortDate(report.data.date)}. It might contain important info
         about current conditions.
       </p>
-      <a href={pathOf(report)} class:list={[buttonVariants({ variant: "outline", size: "sm" }), "mt-2.5"]}>
+      <a href={pathOf(report)} class:list={[buttonVariants({ variant: "outline", size: "sm" }), "mt-2.5 flex-wrap"]}>
         Read Update <ArrowRight class="shrink-0 size-4" />
       </a>
     </div>

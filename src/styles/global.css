@@ -240,7 +240,7 @@
   }
 
   body {
-    @apply antialiased bg-surface text-on-surface text-body-md;
+    @apply antialiased bg-surface text-on-surface text-body-md wrap-break-word;
   }
 
   h1,
@@ -303,6 +303,11 @@
 
   & hr {
     @apply my-8;
+  }
+
+  /* A wide table scrolls in its own box */
+  & table {
+    @apply block overflow-x-auto;
   }
 
   & td {

@@ -14,7 +14,8 @@ export const buttonVariants = cva(
       },
       size: {
         sm: "px-4 py-1",
-        md: "px-6 py-2",
+        /** The distance at the side does not become larger than on a phone with usual text. */
+        md: "px-[min(1.5rem,7.5vw)] py-2",
         icon: "p-2",
       },
     },

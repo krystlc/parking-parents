@@ -14,7 +14,7 @@ const items = breadcrumbs(Astro.url.pathname);
           <a
             href={href}
             aria-current={index === items.length - 1 ? "page" : undefined}
-            class="truncate text-on-surface-variant hover:text-on-surface transition-colors aria-[current=page]:text-primary aria-[current=page]:font-bold"
+            class="min-w-0 text-on-surface-variant hover:text-on-surface transition-colors aria-[current=page]:text-primary aria-[current=page]:font-bold"
           >
             {label}
           </a>
