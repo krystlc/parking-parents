@@ -130,7 +130,7 @@ The field border (`outline`) has 3.13 / 4.56 on `petal`. It has only 2.96 on dar
 
 - A `fieldset` "City" with radio buttons, and a `fieldset` "Must-haves" with check boxes. The mockup uses `role="tab"` without tab panels, which is not correct.
 - The input stays in the page with `sr-only`, and the label shows the ring with `has-[:focus-visible]`. The selected state is not only a color: `chip` and `tab` also show a check mark.
-- A script in the component, as in `Checklist.astro`, sets `hidden` on the cards and writes "3 of 5 parks" into an element with `role="status"`. It also runs one time at the start, because a browser can restore the inputs after a reload.
+- A script in the component, as in `Checklist.astro`, sets `hidden` on the cards and writes "3 of 5 parks" into an element with `role="status"`. It also runs on `pageshow`, because a browser can restore the inputs after a reload or Back. The browser does this after the script runs and before `pageshow`, and sends no `change` event.
 - The filter does not change the address and does not go to the map page. Each must be possible in a later change.
 - Without JavaScript the filter is not visible (`noscript:hidden`), and all cards are.
 - The city buttons use `repeat(auto-fit, minmax(min(100%, 8rem), 1fr))`. At 200% text, "Thonotosassa" then gets a full row.
@@ -141,6 +141,8 @@ The field border (`outline`) has 3.13 / 4.56 on `petal`. It has only 2.96 on dar
 
 **Width.** `useWide()` selects the form. Only one copy of the fields is on the page at a time, so the labels stay unique.
 
+**Window that moves over 1024 pixels.** The form changes, so the element with the focus goes off the page. An open preview stays open and takes the focus itself. From a filter field, the focus goes to the field with the same name, with the same text position. If there is no such field, it goes to the first control on the other side: the Filter button, or the search field of the rail. The filter sheet does not open without an action of the visitor.
+
 | | Below 1024 pixels | From 1024 pixels |
 | --- | --- | --- |
 | Filters | Filter button and sheet, as now | In the rail, without Apply |
@@ -148,7 +150,9 @@ The field border (`outline`) has 3.13 / 4.56 on `petal`. It has only 2.96 on dar
 
 **Floating preview.** `modal={false}`. `onInteractOutside` prevents the default, so that the card stays while a person moves the map or uses a filter. It closes with Escape, with the X, or with a different pin, which shows its own park. It is not open at the start: the mockup shows a park immediately, but this would move the focus without an action of the visitor. The OpenStreetMap text stays visible below the card.
 
-**Focus return.** When the pin is no longer on the page (the map moved, or the filter removed it), the focus goes to the map.
+**Focus return.** When the pin is no longer on the page (the map moved, or the filter removed it), the focus goes to the map. A cluster goes off the page when a person opens it, so the focus also goes to the map, after a click and after a key.
+
+**Low screen.** The header in the rail is not higher than half of the screen, and then it scrolls. The filters get the other half.
 
 **Keyboard.** Leaflet gives a pin the role `button`, but Enter does nothing. Add a `keydown` handler for Enter and Space to pins and clusters. Prevent the default for Space.
 
@@ -161,7 +165,7 @@ The field border (`outline`) has 3.13 / 4.56 on `petal`. It has only 2.96 on dar
 | Point | Cause | Correction |
 | --- | --- | --- |
 | A. Two fast clicks on Filter leave the sheet open on a low screen | The sheet covers the button, so the second click is in the sheet and not on the overlay | Below 640 pixels: `max-h-[max(50dvh,calc(100dvh-7rem))]`. The Filter button ends at about 107 pixels, above the sheet. |
-| B. The preview covers the selected pin | The map does not move | After the opening: `map.panInside(position, { paddingTopLeft, paddingBottomRight })` with the size of the preview. The position is the tip of the pin, so add the pin (41 pixels high, 25 wide) and the map controls to the distances. Read `offsetWidth` and `offsetHeight`: the animation changes `getBoundingClientRect`. No animation of the map with reduced motion. This also applies to the side sheet and to the floating card. |
+| B. The preview covers the selected pin | The map does not move | After the opening: `map.panInside(position, { paddingTopLeft, paddingBottomRight })` with the size of the preview. The position is the tip of the pin, so add the pin (41 pixels high, 25 wide) and the map controls to the distances. Read `offsetWidth` and `offsetHeight`: the animation changes `getBoundingClientRect`. No animation of the map with reduced motion. This also applies to the side sheet and to the floating card. Call `invalidateSize` first: large text changes the size of the map, and Leaflet does not see this. The function runs again when the preview or the map changes its size. The usual area for the pin is below the count and next to the zoom buttons. If it is too small, the area is the column below the zoom buttons. If that is also too small, the preview becomes lower (minimum 96 pixels) and scrolls. The side sheet always leaves 6rem of the width. |
 | C. A long word breaks at 320 pixels and 200% text | The close button takes 72 of 256 pixels from the title | Put the close button in the empty space above the title, and give the title the full width. Use `wrap-break-word`. |
 
 ### 9. Header and footer
@@ -199,9 +203,11 @@ New tests:
 
 | File | Check |
 | --- | --- |
-| `tests/e2e/home.test.ts` (new) | Blocks, counts, filter, keyboard, no JavaScript |
-| `tests/e2e/map.test.ts` (add) | Rail, floating preview, count, keyboard, pin colors, A, B, C |
-| `tests/e2e/width.test.ts` (add) | All pages at five widths, with 100% and 200% text |
+| `tests/e2e/home.test.ts` (new) | Blocks, counts, filter, Back, facts of each park, keyboard, no JavaScript |
+| `tests/e2e/map.test.ts` (add) | Rail, floating preview, count, keyboard, pin colors, A, B, C, window over 1024 pixels, facts of each park, tile addresses |
+| `tests/e2e/pages.test.ts` (add) | One `h1` on each page |
+| `tests/e2e/content.ts` (new) | Reads the facts of the parks from the content files for the tests |
+| `tests/e2e/width.test.ts` (add) | All pages at six widths, with 100% and 200% text, no cut text, and the clock at 2026-02-25, when the alert of a recent report is visible |
 | `tests/e2e/theme.test.ts` (add) | Contrast with the floating preview, and the four corrections |
 
 The four corrections without a test:
@@ -224,6 +230,14 @@ The implementer makes them in the VM with a Playwright script outside the reposi
 
 Keep the pictures outside the repository. The owner gets the pairs of step 3 first.
 
+### 13. Large text
+
+- A row of labels, or of a label and a date, wraps. `body` has `wrap-break-word`, so a word that is longer than its line breaks, and no text is cut.
+- The two columns of a park page depend on the width of `main` in `rem` (a container query). A media query in `rem` does not see the text size of the page. With usual text, the columns start at 768 pixels, as before.
+- The contents list of the Kit page is not narrower than its longest word.
+- The space at the sides of a button and of the empty report box has a limit in `vw`.
+- A table in an article scrolls in its own box.
+
 ## Questions for the owner
 
 1. Do the pages without a mockup (park, report, blog, Kit) also get the left rail? **Default: no.** They get the new header and footer.
@@ -241,7 +255,7 @@ Seed one fault at a time, run the command, and restore the file. Each command mu
 | 3 | Home: write the number 18 in place of the park count |
 | 4 | `ParkMap`: remove the `keydown` handler |
 | 5 | `ParkPreview`: use `modal` also from 1024 pixels |
-| 6 | `ParkPreview`: remove the `panInside` call |
+| 6 | `pan-to-pin.ts`: remove the `panInside` call |
 | 7 | `sheet.tsx`: put `max-h-full` back in place of the new limit |
 | 8 | `ParkPreview`: put the close button back in the row of the title, with `wrap-anywhere` |
 | 9 | `sheet.tsx`: remove `onMouseDown` of the overlay |
@@ -250,14 +264,20 @@ Seed one fault at a time, run the command, and restore the file. Each command mu
 | 12 | `Footer.astro`: add `font-normal` to the copyright line |
 | 13 | City buttons: `grid-cols-2` in place of `auto-fit` |
 | 14 | `Card.astro`: tone `petal` without the `dark:` classes |
-| 15 | Blog: remove the `h1` (the `h1` command in the spec) |
+| 15 | Blog: remove the `h1` (the `h1` command in the spec, and the browser test) |
+| 16 | `ParkCard`: show "Restrooms" on each card |
+| 17 | `ParkFilter`: do not apply the filter at the start |
+| 18 | `ParkPreview`: show "Shaded" for each park |
+| 19 | Home: hide the park cards on a phone |
+| 20 | `ParkMap`: use an incorrect tile address |
 
 ## Risks / Trade-offs
 
 - [Nobody has seen the layout] → The implementer makes the pairs of decision 12 after group 2 and after group 3 of the tasks, before the tests are complete.
 - [`display: contents` on `main`] → Present browsers keep the landmark. The test reads `getByRole("main")` at 1280 pixels.
 - [A pan brings a new park into the area, and the selected pin becomes part of a cluster] → The focus goes to the map. The preview stays.
-- [A window moves over 1024 pixels with an open preview] → The preview can close. This is acceptable.
+- [A window moves over 1024 pixels] → An open preview stays open, and the focus stays in the same function. See decision 7.
+- [Very long words in a large title, at 200% text] → "Recreation" at 320 pixels, and "Checklist" at 320 and 768 pixels, break inside the word. They are not cut.
 - [Two sheets and one card in one component] → `float` is one more value of `side`, and `modal` is the only other difference.
 - [200% text on the report pages with tables] → A table can scroll in its own box. If a page needs more than class changes, stop and report.
 - [The theme PR changes in the review] → Rebase this branch on the theme, and run `pnpm verify` again.

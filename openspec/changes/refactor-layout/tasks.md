@@ -35,3 +35,10 @@ One PR. Groups 1 to 5 are in sequence. No task deploys, or sends a request to Re
 - [x] 5.1 Use `/`, `/parks/` and `/kit/` with the keyboard only, at 390 and 1280 pixels. Verify: each control shows its ring, and the sequence agrees with decision 3.
 - [x] 5.2 Make all pictures of decision 12. Verify: 120 pictures of the pages, the pairs, and a list of visible differences for the PR.
 - [x] 5.3 Run `pnpm verify` and `openspec validate refactor-layout --strict` on a clean copy. Verify: exit code 0 for both, and the `git diff --stat` command of the spec is empty.
+
+## 6. Corrections after the independent check
+
+- [x] 6.1 Correct the filter after Back, the focus at 1024 pixels and after a click on a cluster, the position of the pin, and the height of the header in the rail. Verify: the new tests pass, and fail without the corrections.
+- [x] 6.2 Let the text wrap at 200% (decision 13). Verify: the width test passes at six widths, and fails without the corrections.
+- [x] 6.3 Add a test for each of the faults 15 to 20. Verify: each fault makes a test fail.
+- [ ] 6.4 Run `pnpm verify` and `openspec validate refactor-layout --strict` on a clean copy. Verify: exit code 0 for both.

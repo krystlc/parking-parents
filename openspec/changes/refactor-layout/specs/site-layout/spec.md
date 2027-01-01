@@ -83,6 +83,14 @@ The visitor SHALL be able to filter the park cards by one city and by fenced, sh
 - **WHEN** a person moves to the city buttons with Tab, presses an arrow key, moves to "Restrooms" with Tab and presses Space
 - **THEN** each control shows a ring of 2 pixels when it has the focus, and the cards change after each step
 
+#### Scenario: Back
+- **WHEN** a person selects "Tampa" and "Restrooms", opens `/kit/` and goes back
+- **THEN** the two inputs are active, 2 cards are visible, and the status is "2 of 5 parks"
+
+#### Scenario: Facts of each park
+- **WHEN** a browser test opens `/` at 390 pixels and compares the labels of each card with the content file of the park
+- **THEN** each park has a visible card, with a label only for a fact in its file
+
 #### Scenario: Without JavaScript
 - **WHEN** a browser test opens `/` with JavaScript off
 - **THEN** the filter is not visible, and all 5 cards are visible
@@ -106,11 +114,11 @@ Each page SHALL have exactly one `h1`.
 - **THEN** the result is 1 for each file
 
 ### Requirement: The layout works at each size
-No page SHALL be wider than the screen, and no label SHALL be wider than its box.
+No page SHALL be wider than the screen, and no text SHALL be cut or go out of its box.
 
 #### Scenario: Usual text
-- **WHEN** a browser test opens each page of the baseline and the 404 page at 320, 390, 768, 1024 and 1440 pixels
-- **THEN** `document.documentElement.scrollWidth` is not larger than the width
+- **WHEN** a browser test opens each page of the baseline and the 404 page at 320, 360, 390, 768, 1024 and 1440 pixels, with the clock at 2026-02-25
+- **THEN** `document.documentElement.scrollWidth` is not larger than the width, and no text is outside its box
 
 #### Scenario: Large text
 - **WHEN** the same test sets `html { font-size: 200% }`
