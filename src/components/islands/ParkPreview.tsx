@@ -20,6 +20,11 @@ interface Props {
 }
 
 export default function ParkPreview({ open, onClose, park, marker, map, wide }: Props) {
+  const isOpen = useRef(open);
+  useEffect(() => {
+    isOpen.current = open;
+  }, [open]);
+
   return (
     <Sheet open={open} onOpenChange={(next) => !next && onClose()} modal={!wide}>
       <SheetContent
@@ -28,6 +33,8 @@ export default function ParkPreview({ open, onClose, park, marker, map, wide }: 
         onInteractOutside={(event) => wide && event.preventDefault()}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
+          // The card becomes a sheet, or the sheet a card. The new one already has the focus.
+          if (isOpen.current) return;
           // The pin is not on the page after a filter or a move of the map
           if (marker?.isConnected) marker.focus();
           else map.current?.getContainer().focus();

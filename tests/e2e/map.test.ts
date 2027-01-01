@@ -557,3 +557,28 @@ test("keeps each word of a park name on one line with large text", async ({ page
     });
   expect(lines).toEqual(["Highland 1", "Recreation 1", "Complex 1"]);
 });
+
+test.describe("window that becomes smaller or larger than 1024 pixels", () => {
+  const resize = (page: Page, width: number) => page.setViewportSize({ width, height: 800 });
+  const focusIsIn = (page: Page, selector: string) =>
+    page.evaluate((parent) => document.activeElement!.closest(parent) !== null, selector);
+
+  test("keeps the focus in the preview", async ({ page }) => {
+    await resize(page, 1100);
+    await page.goto("/parks/");
+    await pin(page, HIGHLAND).click();
+    await expect(previewOf(page, HIGHLAND)).toBeVisible();
+    for (const width of [1000, 1100]) {
+      await resize(page, width);
+      await expect.poll(() => focusIsIn(page, "[role=dialog]")).toBe(true);
+      // The return of the focus to the pin comes later than the change
+      await page.waitForTimeout(300);
+      expect(await focusIsIn(page, "[role=dialog]")).toBe(true);
+      await page.keyboard.press("Tab");
+      expect(await focusIsIn(page, "[role=dialog]")).toBe(true);
+    }
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(pin(page, HIGHLAND)).toBeFocused();
+  });
+});
