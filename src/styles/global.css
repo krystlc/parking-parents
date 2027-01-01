@@ -310,26 +310,6 @@
   }
 }
 
-/* Side panels: from the bottom on a small screen, from the side on a wide screen. */
-.panel {
-  @apply fixed m-0 max-h-full max-w-none bg-surface text-on-surface divide-y
-    inset-x-0 top-auto bottom-0 w-full overflow-y-auto focus:outline-none;
-
-  &::backdrop {
-    background: color-mix(in oklab, var(--color-surface-dim) 75%, transparent);
-  }
-
-  @variant sm {
-    @apply inset-y-0 h-full max-w-md shadow-lg;
-  }
-}
-.panel-left {
-  @apply sm:left-0 sm:right-auto md:max-w-lg;
-}
-.panel-right {
-  @apply sm:left-auto sm:right-0 md:max-w-sm;
-}
-
 /* Two classes, because the Leaflet styles set `display: block` */
 .leaflet-marker-icon.custom-cluster-icon {
   background: var(--color-primary);

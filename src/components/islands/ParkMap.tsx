@@ -1,4 +1,4 @@
-import { divIcon, Icon, type LatLngTuple, type Map as LeafletMap } from "leaflet";
+import { divIcon, Icon, type LatLngTuple, type LeafletMouseEvent, type Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png?url";
 import markerIcon from "leaflet/dist/images/marker-icon.png?url";
@@ -33,7 +33,7 @@ const viewOf = (map: LeafletMap): { area: Area; zoom: number } => {
 interface Props {
   /** The parks that match the filters. */
   parks: MapPark[];
-  onSelect: (slug: string) => void;
+  onSelect: (slug: string, marker: HTMLElement | undefined) => void;
 }
 
 /** The markers and clusters of the parks in the visible area. */
@@ -72,7 +72,9 @@ function Markers({ parks, onSelect }: Props) {
         icon={parkIcon}
         title={properties.title}
         alt={properties.title}
-        eventHandlers={{ click: () => onSelect(properties.slug) }}
+        eventHandlers={{
+          click: (event: LeafletMouseEvent) => onSelect(properties.slug, event.target.getElement()),
+        }}
       />
     );
   });

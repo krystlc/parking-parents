@@ -177,4 +177,35 @@ test.describe("panels", () => {
     await preview.getByRole("link", { name: "View Full Details & Updates" }).click();
     await expect(page).toHaveURL("/parks/highland-recreation-complex/");
   });
+
+  for (const way of ["Escape", "the close button"]) {
+    test(`returns the focus to the marker after ${way}`, async ({ page }) => {
+      await page.goto("/parks/");
+      const marker = page.getByRole("button", { name: "Highland Recreation Complex" });
+      await marker.click();
+      const preview = page.getByRole("dialog", { name: "Highland Recreation Complex" });
+      await expect(preview).toBeVisible();
+      if (way === "Escape") await page.keyboard.press("Escape");
+      else await preview.getByRole("button", { name: "Close" }).click();
+      await expect(preview).toBeHidden();
+      await expect(marker).toBeFocused();
+    });
+  }
+
+  test("opens the filter panel above the map controls, and closes it with a click outside", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/parks/");
+    const zoomIn = (await page.getByRole("button", { name: "Zoom in" }).boundingBox())!;
+    await filterButton(page).click();
+    await expect(filterPanel(page)).toBeVisible();
+    await filterPanel(page).evaluate((panel) => Promise.all(panel.getAnimations().map(({ finished }) => finished)));
+    const isInPanel = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x!, y!)?.closest("[role=dialog]") != null,
+      [zoomIn.x + zoomIn.width / 2, zoomIn.y + zoomIn.height / 2],
+    );
+    expect(isInPanel).toBe(true);
+
+    await page.mouse.click(1200, 450);
+    await expect(filterPanel(page)).toBeHidden();
+  });
 });
