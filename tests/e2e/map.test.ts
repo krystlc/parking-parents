@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { parks } from "./content.ts";
 import { expect, test } from "./test.ts";
 
 const PARKS = [
@@ -655,3 +656,35 @@ for (const [width, height] of [
     await expect(kit).toBeInViewport({ ratio: 1 });
   });
 }
+
+test("shows the facts of each park in its preview", async ({ page }) => {
+  await page.goto("/parks/");
+  for (const { title, fenced, shade } of parks) {
+    await pin(page, title).press("Enter");
+    const preview = previewOf(page, title);
+    await expect(preview).toBeVisible();
+    await expect(preview.getByText("Fenced", { exact: true }), title).toHaveCount(fenced ? 1 : 0);
+    await expect(preview.getByText("Shaded", { exact: true }), title).toHaveCount(shade ? 1 : 0);
+  }
+});
+
+test("asks OpenStreetMap for the tile of each park", async ({ page }) => {
+  const tiles: string[] = [];
+  page.on("request", (request) => {
+    const url = request.url();
+    if (url.startsWith("http") && !url.startsWith("http://localhost")) tiles.push(url);
+  });
+  await page.goto("/parks/");
+  await expect(parkMarkers(page)).toHaveCount(parks.length);
+  await expect.poll(() => tiles.length).toBeGreaterThan(0);
+  const address = /^https:\/\/[abc]\.tile\.openstreetmap\.org\/(\d+)\/(\d+)\/(\d+)\.png$/;
+  for (const tile of tiles) expect(tile).toMatch(address);
+  const zoom = Number(tiles[0]!.match(address)![1]);
+  for (const { title, latitude, longitude } of parks) {
+    // The tile numbers of the OpenStreetMap documentation
+    const radians = (latitude * Math.PI) / 180;
+    const x = Math.floor(((longitude + 180) / 360) * 2 ** zoom);
+    const y = Math.floor(((1 - Math.asinh(Math.tan(radians)) / Math.PI) / 2) * 2 ** zoom);
+    await expect.poll(() => tiles.some((tile) => tile.endsWith(`/${zoom}/${x}/${y}.png`)), title).toBe(true);
+  }
+});

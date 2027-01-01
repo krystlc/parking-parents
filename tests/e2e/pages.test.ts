@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "./test.ts";
 
 test("marks the current page in the header", async ({ page }) => {
@@ -140,5 +141,14 @@ test.describe("favorites", () => {
       await page.goto(url);
       await expect(page.getByRole("button", { name: "Save" })).toHaveAttribute("aria-pressed", pressed);
     });
+  }
+});
+
+test("has one main title on each page", async ({ page }) => {
+  const routes = readFileSync("tests/baseline/routes.txt", "utf8").split("\n");
+  for (const path of [...routes.filter((route) => route.endsWith("/")), "/nope/"]) {
+    await page.goto(path);
+    await expect(page.locator("h1"), path).toHaveCount(1);
+    await expect(page.locator("h1"), path).toHaveText(/\S/);
   }
 });

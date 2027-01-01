@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { parks } from "./content.ts";
 import { expect, test } from "./test.ts";
 
 const PARKS = [
@@ -220,4 +221,22 @@ test("applies the filter that the browser restores after Back", async ({ page })
   await expect(page.getByRole("checkbox", { name: "Restrooms" })).toBeChecked();
   await expect(status(page)).toHaveText("2 of 5 parks");
   await expect(cards(page)).toHaveCount(2);
+});
+
+test("shows all parks and their facts on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(cards(page)).toHaveCount(parks.length);
+  for (const { title, fenced, shade, restrooms, freeParking } of parks) {
+    await expect(card(page, title)).toBeVisible();
+    for (const [label, isShown] of [
+      ["Fenced", fenced],
+      ["Shaded", shade],
+      ["No shade", !shade],
+      ["Restrooms", restrooms],
+      ["Free parking", freeParking],
+    ] as const) {
+      await expect(card(page, title).getByText(label, { exact: true }), `${title}: ${label}`).toHaveCount(isShown ? 1 : 0);
+    }
+  }
 });
