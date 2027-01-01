@@ -10,7 +10,7 @@ const TITLE = "Find Your Perfect Park";
 /** The filters in the rail, always visible. It scrolls, because the page has the height of the screen. */
 export function FilterRail({ filters, onChange }: FilterProps) {
   return (
-    <section aria-labelledby="filter-title" className={`${railPart} min-h-0 space-y-4 overflow-y-auto py-6`}>
+    <section data-filters aria-labelledby="filter-title" className={`${railPart} min-h-0 space-y-4 overflow-y-auto py-6`}>
       <h2 id="filter-title" className="text-headline-sm">
         {TITLE}
       </h2>
@@ -26,11 +26,11 @@ export function FilterRail({ filters, onChange }: FilterProps) {
 export function FilterPanel({ filters, onChange }: FilterProps) {
   return (
     <Sheet>
-      <SheetTrigger className={buttonVariants({ variant: "outline" })}>
+      <SheetTrigger data-filters className={buttonVariants({ variant: "outline" })}>
         <ListFilterPlus className="shrink-0 size-6 text-secondary" />
         Filter
       </SheetTrigger>
-      <SheetContent side="left">
+      <SheetContent data-filters side="left">
         <div className="space-y-4 p-4 sm:px-6">
           <div className="flex justify-between items-center">
             <SheetTitle>{TITLE}</SheetTitle>

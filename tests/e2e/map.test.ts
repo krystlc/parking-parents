@@ -581,4 +581,37 @@ test.describe("window that becomes smaller or larger than 1024 pixels", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(pin(page, HIGHLAND)).toBeFocused();
   });
+
+  test("moves the focus from the filter sheet to the same field of the rail, during typing", async ({ page }) => {
+    await resize(page, 1000);
+    await page.goto("/parks/");
+    await filterButton(page).click();
+    await page.getByLabel("Search").pressSequentially("hland");
+    await page.keyboard.press("Home");
+    await page.keyboard.type("hi");
+    await resize(page, 1100);
+    await expect(filterRail(page).getByLabel("Search")).toBeFocused();
+    await page.keyboard.type("g");
+    await expect(page.getByLabel("Search")).toHaveValue("highland");
+    await expect(page).toHaveURL("/parks/?q=highland");
+
+    await page.getByRole("checkbox", { name: "Shaded Play Area" }).focus();
+    await resize(page, 1000);
+    await expect(filterButton(page)).toBeFocused();
+    await filterButton(page).press("Enter");
+    await page.getByRole("checkbox", { name: "Shaded Play Area" }).focus();
+    await resize(page, 1100);
+    await expect(filterRail(page).getByRole("checkbox", { name: "Shaded Play Area" })).toBeFocused();
+  });
+
+  test("moves the focus between the search field of the rail and the Filter button", async ({ page }) => {
+    await resize(page, 1100);
+    await page.goto("/parks/");
+    await page.getByLabel("Search").fill("park");
+    await resize(page, 1000);
+    await expect(filterButton(page)).toBeFocused();
+    await resize(page, 1100);
+    await expect(page.getByLabel("Search")).toBeFocused();
+    await expect(page.getByLabel("Search")).toHaveValue("park");
+  });
 });
