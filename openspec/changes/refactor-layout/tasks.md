@@ -18,11 +18,11 @@ One PR. Groups 1 to 5 are in sequence. No task deploys, or sends a request to Re
 
 ## 3. Map page
 
-- [ ] 3.1 Write `use-wide.ts` and `FilterFields.tsx`, and show the filters in the rail from 1024 pixels. Change only the test lines in decision 11. Verify: all present map tests pass.
-- [ ] 3.2 Add the pins, the selected pin, the count and the keyboard. Verify: the new tests pass, and fail with fault 4.
-- [ ] 3.3 Add `side="float"` and the focus return to the map. Verify: the new tests pass, and fail with fault 5.
-- [ ] 3.4 Correct A, B and C of decision 8. Verify: the new tests pass, and fail with faults 6, 7 and 8.
-- [ ] 3.5 Make the map pair of decision 12, and the three pictures with an open preview.
+- [x] 3.1 Write `use-wide.ts` and `FilterFields.tsx`, and show the filters in the rail from 1024 pixels. Change only the test lines in decision 11. Verify: all present map tests pass.
+- [x] 3.2 Add the pins, the selected pin, the count and the keyboard. Verify: the new tests pass, and fail with fault 4.
+- [x] 3.3 Add `side="float"` and the focus return to the map. Verify: the new tests pass, and fail with fault 5.
+- [x] 3.4 Correct A, B and C of decision 8. Verify: the new tests pass, and fail with faults 6, 7 and 8.
+- [x] 3.5 Make the map pair of decision 12, and the three pictures with an open preview.
 
 ## 4. Theme tests and sizes
 

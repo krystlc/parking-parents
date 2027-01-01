@@ -9,14 +9,21 @@ export const Sheet = Dialog.Root;
 export const SheetTrigger = Dialog.Trigger;
 export const SheetClose = Dialog.Close;
 
-// From the bottom on a small screen, from the side on a wide screen
+// From the bottom on a small screen, from the side on a wide screen. On a phone, the button that opens the sheet
+// stays visible above it.
+const sheet =
+  "inset-x-0 bottom-0 max-h-[max(50dvh,calc(100dvh-7rem))] bg-surface rounded-t-xl [--sheet-from:0_100%] sm:inset-y-0 sm:max-h-full sm:w-full sm:max-w-md";
+
 const sheetVariants = cva(
-  "fixed z-50 inset-x-0 bottom-0 max-h-full overflow-y-auto divide-y bg-surface text-on-surface rounded-t-xl outline-none [--sheet-from:0_100%] motion-safe:data-[state=open]:animate-sheet-in motion-safe:data-[state=closed]:animate-sheet-out sm:inset-y-0 sm:w-full sm:max-w-md",
+  "fixed z-50 overflow-y-auto divide-y text-on-surface outline-none motion-safe:data-[state=open]:animate-sheet-in motion-safe:data-[state=closed]:animate-sheet-out",
   {
     variants: {
       side: {
-        left: "sm:rounded-tl-none sm:rounded-r-xl sm:right-auto md:max-w-lg sm:[--sheet-from:-100%_0]",
-        right: "sm:rounded-tr-none sm:rounded-l-xl sm:left-auto md:max-w-sm sm:[--sheet-from:100%_0]",
+        left: `${sheet} sm:rounded-tl-none sm:rounded-r-xl sm:right-auto md:max-w-lg sm:[--sheet-from:-100%_0]`,
+        right: `${sheet} sm:rounded-tr-none sm:rounded-l-xl sm:left-auto md:max-w-sm sm:[--sheet-from:100%_0]`,
+        /** A card at the bottom of the part next to the rail. Use it only from 1024 pixels, and with `modal={false}`. */
+        float:
+          "bottom-6 right-6 left-[calc(100%/3+1.5rem)] xl:left-[calc(25%+1.5rem)] max-w-2xl max-h-[calc(100dvh-3rem)] rounded-lg border bg-surface-container-lowest [--sheet-from:0_calc(100%+1.5rem)]",
       },
     },
   },
@@ -24,7 +31,7 @@ const sheetVariants = cva(
 
 type ContentProps = ComponentProps<typeof Dialog.Content> & Required<VariantProps<typeof sheetVariants>>;
 
-/** A modal side panel. It needs a `SheetTitle`, which gives it its name. */
+/** A panel above the page. It needs a `SheetTitle`, which gives it its name. */
 export function SheetContent({ side, className, ...props }: ContentProps) {
   return (
     <Dialog.Portal>

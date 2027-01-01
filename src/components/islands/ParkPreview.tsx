@@ -1,5 +1,8 @@
+import type { Map as LeafletMap } from "leaflet";
 import { ArrowRight } from "lucide-react";
+import { useEffect, useRef, type RefObject } from "react";
 import type { MapPark } from "../../lib/filters.ts";
+import { panToPin } from "../../lib/pan-to-pin.ts";
 import { badgeVariants } from "../ui/badge.ts";
 import { buttonVariants } from "../ui/button.tsx";
 import { Sheet, SheetCloseIcon, SheetContent, SheetTitle } from "../ui/sheet.tsx";
@@ -11,46 +14,71 @@ interface Props {
   park: MapPark | undefined;
   /** The marker that opened the preview. It gets the focus back. */
   marker: HTMLElement | undefined;
+  map: RefObject<LeafletMap | null>;
+  /** The preview is a card, and the page stays usable. In other cases it is a modal sheet. */
+  wide: boolean;
 }
 
-export default function ParkPreview({ open, onClose, park, marker }: Props) {
+export default function ParkPreview({ open, onClose, park, marker, map, wide }: Props) {
   return (
-    <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
+    <Sheet open={open} onOpenChange={(next) => !next && onClose()} modal={!wide}>
       <SheetContent
-        side="right"
+        side={wide ? "float" : "right"}
+        // The card stays while a person moves the map or uses a filter
+        onInteractOutside={(event) => wide && event.preventDefault()}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
-          marker?.focus();
+          // The pin is not on the page after a filter or a move of the map
+          if (marker?.isConnected) marker.focus();
+          else map.current?.getContainer().focus();
         }}
       >
-        {park && (
-          <div className="px-4 pt-9 pb-4 space-y-4">
-            <div className="flex justify-between items-start">
-              <div className="wrap-anywhere">
-                <SheetTitle>{park.title}</SheetTitle>
-                <p>{park.street}</p>
-              </div>
-              <SheetCloseIcon />
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {park.fenced && <span className={badgeVariants({ variant: "outline" })}>Fenced</span>}
-              {park.shade && <span className={badgeVariants({ variant: "outline" })}>Shaded</span>}
-              {park.terrain.map((terrain) => (
-                <span key={terrain} className={`${badgeVariants({ variant: "secondary" })} capitalize`}>
-                  {terrain}
-                </span>
-              ))}
-            </div>
-
-            <p className="line-clamp-2">{park.description}</p>
-
-            <a href={`/parks/${park.slug}/`} className={`${buttonVariants()} w-full justify-between`}>
-              View Full Details & Updates <ArrowRight className="shrink-0 size-5" />
-            </a>
-          </div>
-        )}
+        {park && <Details park={park} map={map} />}
       </SheetContent>
     </Sheet>
+  );
+}
+
+function Details({ park, map }: { park: MapPark; map: Props["map"] }) {
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const panel = root.current!.closest<HTMLElement>("[role=dialog]")!;
+    // Radix moves the focus only when the panel opens, not when a different pin changes the park
+    if (!panel.contains(document.activeElement)) panel.querySelector("button")!.focus();
+
+    // The observer also calls the function one time at the start
+    const observer = new ResizeObserver(() => map.current && panToPin(map.current, [...park.coordinates], panel));
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [park, map]);
+
+  return (
+    <div ref={root} className="space-y-3 px-4 pt-2 pb-4">
+      <div className="wrap-break-word">
+        {/* The close button is above the title, so the title has the full width */}
+        <div className="flex items-center justify-between gap-2">
+          <p className="min-w-0 font-mono text-mono-sm uppercase text-primary">{park.street}</p>
+          <SheetCloseIcon />
+        </div>
+        <SheetTitle>{park.title}</SheetTitle>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {park.fenced && <span className={badgeVariants({ variant: "tertiary" })}>Fenced</span>}
+        {park.shade && <span className={badgeVariants({ variant: "tertiary" })}>Shaded</span>}
+        {park.terrain.map((terrain) => (
+          <span key={terrain} className={`${badgeVariants({ variant: "secondary" })} capitalize`}>
+            {terrain}
+          </span>
+        ))}
+      </div>
+
+      <p className="line-clamp-2">{park.description}</p>
+
+      <a href={`/parks/${park.slug}/`} className={`${buttonVariants()} w-full justify-between`}>
+        View Full Details & Updates <ArrowRight className="shrink-0 size-5" />
+      </a>
+    </div>
   );
 }
