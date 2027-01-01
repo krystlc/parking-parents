@@ -47,6 +47,18 @@ test.describe("the two pages", () => {
       await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
     }
   });
+
+  test("store nothing", async ({ page }) => {
+    const storage = () => page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]);
+    await page.goto("/");
+    await choose(page, "Tampa");
+    await page.getByRole("button", { name: "Share this list" }).click();
+    expect(await storage()).toEqual([0, 0, ""]);
+    await page.goto("/parks/");
+    await city(page).selectOption("Tampa");
+    await page.getByRole("button", { name: "Share this list" }).click();
+    expect(await storage()).toEqual([0, 0, ""]);
+  });
 });
 
 test.describe("links", () => {
@@ -114,6 +126,126 @@ test.describe("links", () => {
     await expect(status(page)).toHaveText("2 of 5 parks");
     await expect(city(page)).toHaveValue("Tampa");
     await expect(page.getByRole("checkbox", { name: "Restrooms" })).toBeChecked();
+  });
+});
+
+test.describe("share button", () => {
+  const QUERY = "?c=Tampa&r=true";
+  /** The element stays, and its name changes. */
+  const button = (page: Page) => page.locator("button[data-share]");
+
+  /** Replaces the two functions of the browser, and records their data and each text of the button. */
+  const replace = (page: Page, share: "none" | "done" | "AbortError" | "DataError", copy: "done" | "rejected" | "pending") =>
+    page.addInitScript(
+      ([share, copy]) => {
+        const log = { shared: [] as ShareData[], copied: [] as string[], texts: [] as string[] };
+        Object.assign(window, { log });
+        const shareFunction = async (data: ShareData) => {
+          log.shared.push(data);
+          if (share !== "done") throw new DOMException("", share);
+        };
+        Object.defineProperty(navigator, "share", { value: share === "none" ? undefined : shareFunction });
+        const writeText = async (text: string) => {
+          log.copied.push(text);
+          if (copy === "rejected") throw new DOMException("", "NotAllowedError");
+          if (copy === "pending") await new Promise(() => {});
+        };
+        Object.defineProperty(navigator, "clipboard", { value: { writeText } });
+        addEventListener("DOMContentLoaded", () =>
+          new MutationObserver(() => {
+            const text = document.querySelector("button[data-share]")?.textContent?.trim();
+            if (text && text !== log.texts.at(-1)) log.texts.push(text);
+          }).observe(document, { childList: true, characterData: true, subtree: true }),
+        );
+      },
+      [share, copy] as const,
+    );
+  const log = (page: Page) =>
+    page.evaluate(() => (window as unknown as { log: { shared: ShareData[]; copied: string[]; texts: string[] } }).log);
+
+  for (const [path, width] of [
+    ["/", 1280],
+    ["/parks/", 1280],
+    ["/parks/", 390],
+  ] as const) {
+    test(`copies the address of ${path} at ${width} pixels`, async ({ page, context, baseURL }) => {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined }));
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(path + QUERY);
+      if (width === 390) await page.getByRole("button", { name: /^Filter/ }).click();
+      await expect(button(page)).toHaveAccessibleName("Share this list");
+      await button(page).click();
+      await expect(button(page).locator("[aria-live=polite]")).toHaveText("Link copied");
+      await expect(button(page)).toBeFocused();
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(baseURL + path + QUERY);
+      await expect(button(page)).toHaveText("Share this list");
+    });
+
+    test(`opens the share sheet of the device from ${path} at ${width} pixels`, async ({ page, baseURL }) => {
+      await replace(page, "done", "done");
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(path + QUERY);
+      if (width === 390) await page.getByRole("button", { name: /^Filter/ }).click();
+      await button(page).click();
+      const { shared, copied } = await log(page);
+      expect(shared).toEqual([{ title: await page.title(), text: "Parks · Tampa · Restrooms", url: baseURL + path + QUERY }]);
+      expect(copied).toEqual([]);
+      await expect(button(page)).toHaveText("Share this list");
+    });
+  }
+
+  test("shows the result for 3 seconds after the last click", async ({ page }) => {
+    await replace(page, "none", "done");
+    await page.clock.install();
+    await page.goto("/");
+    await page.clock.pauseAt(Date.now() + 60_000);
+    await button(page).click();
+    await expect(button(page)).toHaveText("Link copied");
+    await page.clock.runFor(2000);
+    await button(page).click();
+    await expect.poll(async () => (await log(page)).copied).toHaveLength(2);
+    await page.clock.runFor(2900);
+    await expect(button(page)).toHaveText("Link copied");
+    await page.clock.runFor(100);
+    await expect(button(page)).toHaveText("Share this list");
+  });
+
+  test("does nothing when a person closes the share sheet", async ({ page }) => {
+    await replace(page, "AbortError", "done");
+    await page.goto("/");
+    await button(page).click();
+    await page.waitForTimeout(300);
+    const { shared, copied, texts } = await log(page);
+    expect(shared).toHaveLength(1);
+    expect(copied).toEqual([]);
+    expect(texts).not.toContain("Link copied");
+    await expect(button(page)).toHaveText("Share this list");
+  });
+
+  test("copies the link when the share sheet has an error", async ({ page, baseURL }) => {
+    await replace(page, "DataError", "done");
+    await page.goto("/");
+    await button(page).click();
+    await expect(button(page)).toHaveText("Link copied");
+    expect((await log(page)).copied).toEqual([`${baseURL}/`]);
+  });
+
+  test("tells a person to copy the link when the browser rejects the copy", async ({ page }) => {
+    await replace(page, "none", "rejected");
+    await page.goto("/");
+    await button(page).click();
+    await expect(button(page)).toHaveText("Copy the link from the address bar");
+    expect((await log(page)).texts).not.toContain("Link copied");
+  });
+
+  test("does not announce a copy that is not complete", async ({ page }) => {
+    await replace(page, "none", "pending");
+    await page.goto("/");
+    await button(page).click();
+    await expect.poll(async () => (await log(page)).copied).toHaveLength(1);
+    await page.waitForTimeout(300);
+    await expect(button(page)).toHaveText("Share this list");
   });
 });
 

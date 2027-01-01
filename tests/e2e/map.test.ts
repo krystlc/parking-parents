@@ -769,6 +769,12 @@ test.describe("city and restrooms", () => {
     await expect(city(page)).toBeFocused();
     await expect(city(page)).toHaveCSS("outline-width", "2px");
     await expect(city(page)).toHaveCSS("outline-style", "solid");
+    await page.getByRole("button", { name: "Clear All Filters" }).focus();
+    await page.keyboard.press("Tab");
+    const share = page.getByRole("button", { name: "Share this list" });
+    await expect(share).toBeFocused();
+    await expect(share).toHaveCSS("outline-width", "2px");
+    await expect(share).toHaveCSS("outline-style", "solid");
   });
 
   test("are in the number on the Filter button", async ({ page }) => {

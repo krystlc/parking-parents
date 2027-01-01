@@ -1,5 +1,6 @@
 ---
 import ParkExplorer from "../../components/islands/ParkExplorer.tsx";
+import ShareScript from "../../components/ShareScript.astro";
 import Base from "../../layouts/Base.astro";
 import { railPart, stage } from "../../lib/classes.ts";
 import { getParks } from "../../lib/content.ts";
@@ -31,5 +32,6 @@ const parks = (await getParks()).map(
         <p class:list={[stage, "p-8 text-center text-on-surface-variant"]}>Loading the map. The map needs JavaScript.</p>
       </div>
     </ParkExplorer>
+    <ShareScript />
   </main>
 </Base>

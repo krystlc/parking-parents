@@ -311,6 +311,12 @@ test.describe("filters in the address", () => {
     await expect(rubber).toBeFocused();
     await expect(rubber).not.toBeChecked();
 
+    await page.keyboard.press("Tab");
+    const share = page.getByRole("button", { name: "Share this list" });
+    await expect(share).toBeFocused();
+    await expect(share).toHaveCSS("outline-width", "2px");
+    await expect(share).toHaveCSS("outline-style", "solid");
+
     await page.reload();
     await expect(chip(page, SURFACE)).toHaveCount(0);
   });
@@ -340,6 +346,7 @@ test.describe("filters in the address", () => {
     await page.goto("/?c=Tampa");
     await expect(cards(page)).toHaveCount(5);
     await expect(page.getByRole("group", { name: "City" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Share this list" })).toHaveCount(0);
     const links = page.locator('a[href^="/parks/?"], a[href="/parks/"]');
     expect(await links.evaluateAll((all) => all.map((link) => link.getAttribute("href")))).toEqual(
       Array(4).fill("/parks/"),

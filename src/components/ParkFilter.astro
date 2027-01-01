@@ -1,6 +1,8 @@
 ---
-import { Check, Fence, Search, Toilet, TrainTrack, TreeDeciduous } from "@lucide/astro";
+import { Check, Fence, Search, Share2, Toilet, TrainTrack, TreeDeciduous } from "@lucide/astro";
 import { FLAGS, SURFACES } from "../lib/filters.ts";
+import ShareScript from "./ShareScript.astro";
+import { buttonVariants } from "./ui/button.tsx";
 import { optionVariants } from "./ui/option.ts";
 
 interface Props {
@@ -53,8 +55,15 @@ const legend = "mb-2 font-mono text-mono-sm uppercase text-primary";
       }
     </div>
   </fieldset>
-  <p role="status" class="font-mono text-mono-sm text-on-surface-variant">{total} of {total} parks</p>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <p role="status" class="font-mono text-mono-sm text-on-surface-variant">{total} of {total} parks</p>
+    <button type="button" class={buttonVariants({ variant: "outline", size: "sm" })} data-share="Parks">
+      <Share2 class="size-4 shrink-0" />
+      <span aria-live="polite">Share this list</span>
+    </button>
+  </div>
 </div>
+<ShareScript />
 
 {/* This script imports nothing: a module that the map page also uses becomes a file of its own. */}
 <script>
@@ -80,6 +89,8 @@ const legend = "mb-2 font-mono text-mono-sm uppercase text-primary";
     for (const link of document.links) {
       if (link.origin === location.origin && link.pathname === "/parks/") link.href = `/parks/${query}`;
     }
+    const names = active.map((input) => input.labels![0]!.textContent.trim());
+    filter.querySelector<HTMLElement>("[data-share]")!.dataset.share = ["Parks", ...names].join(" · ");
   };
 
   /** Sets the inputs from the address. */

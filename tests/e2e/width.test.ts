@@ -167,3 +167,32 @@ for (const [path, name] of [
     await expect.poll(() => region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
   });
 }
+
+for (const text of ["100%", "200%"]) {
+  for (const path of [`/?q=${"abcdefgh".repeat(5)}&t=paved`, "/parks/?c=Thonotosassa&r=true"]) {
+    test(`shows all of the filters of ${path} at 320 pixels with a text size of ${text}`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      await page.goto(path);
+      await page.addStyleTag({ content: `html { font-size: ${text} }` });
+      await page.evaluate(() => document.fonts.ready);
+      const isMap = path.startsWith("/parks/");
+      if (isMap) await page.getByRole("button", { name: /^Filter/ }).click();
+      const filters = isMap ? page.getByRole("dialog") : page.locator("[data-park-filter]");
+      const share = filters.getByRole("button", { name: "Share this list" });
+      await share.scrollIntoViewIfNeeded();
+      await expect(share).toBeInViewport({ ratio: 1 });
+      const pageWidth = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
+      expect.soft(pageWidth).toBeLessThanOrEqual(320);
+      expect.soft(await filters.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+      expect.soft(await cutText(page)).toEqual([]);
+      // The result of a copy is the longest text of the button
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, "share", { value: undefined });
+        Object.defineProperty(navigator, "clipboard", { value: undefined });
+      });
+      await share.click();
+      await expect(filters.getByText("Copy the link from the address bar")).toBeVisible();
+      expect.soft(await cutText(page)).toEqual([]);
+    });
+  }
+}
