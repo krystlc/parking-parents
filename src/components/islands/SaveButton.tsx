@@ -23,7 +23,7 @@ export default function SaveButton({ slug }: { slug: string }) {
     }
   };
   return (
-    <Button variant="outline" size="sm" className="ml-2" aria-pressed={saved} onClick={toggle}>
+    <Button variant="outline" size="sm" className="my-1" aria-pressed={saved} onClick={toggle}>
       <Icon className={saved ? "shrink-0 size-5 text-primary" : "shrink-0 size-5"} />
       Save
     </Button>

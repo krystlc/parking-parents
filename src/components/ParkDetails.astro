@@ -18,7 +18,7 @@ const latest = reports[0];
 ---
 
 <header class="mb-8">
-  <h1 class="inline text-headline-lg-mobile sm:text-headline-lg">{park.data.title}</h1>
+  <h1 class="inline mr-2 text-headline-lg-mobile sm:text-headline-lg">{park.data.title}</h1>
   <SaveButton client:only="react" slug={park.id} />
   {
     latest && (
