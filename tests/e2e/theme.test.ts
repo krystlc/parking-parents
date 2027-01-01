@@ -148,3 +148,11 @@ test("shows the focus ring above the mark of the current page", async ({ page })
   await blog.focus();
   await expect.poll(isRingOnBothSides).toBe(true);
 });
+
+test("gives a card with a link a shadow only on hover", async ({ page }) => {
+  await page.goto("/blog/");
+  const card = page.getByRole("article").first();
+  await expect(card).toHaveCSS("box-shadow", "none");
+  await card.hover();
+  await expect(card).not.toHaveCSS("box-shadow", "none");
+});
