@@ -32,6 +32,6 @@ One PR. Groups 1 to 5 are in sequence. No task deploys, or sends a request to Re
 
 ## 5. Checks
 
-- [ ] 5.1 Use `/`, `/parks/` and `/kit/` with the keyboard only, at 390 and 1280 pixels. Verify: each control shows its ring, and the sequence agrees with decision 3.
-- [ ] 5.2 Make all pictures of decision 12. Verify: 120 pictures of the pages, the pairs, and a list of visible differences for the PR.
-- [ ] 5.3 Run `pnpm verify` and `openspec validate refactor-layout --strict` on a clean copy. Verify: exit code 0 for both, and the `git diff --stat` command of the spec is empty.
+- [x] 5.1 Use `/`, `/parks/` and `/kit/` with the keyboard only, at 390 and 1280 pixels. Verify: each control shows its ring, and the sequence agrees with decision 3.
+- [x] 5.2 Make all pictures of decision 12. Verify: 120 pictures of the pages, the pairs, and a list of visible differences for the PR.
+- [x] 5.3 Run `pnpm verify` and `openspec validate refactor-layout --strict` on a clean copy. Verify: exit code 0 for both, and the `git diff --stat` command of the spec is empty.
