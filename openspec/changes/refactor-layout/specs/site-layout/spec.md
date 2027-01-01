@@ -124,6 +124,14 @@ No page SHALL be wider than the screen, and no text SHALL be cut or go out of it
 - **WHEN** the same test sets `html { font-size: 200% }`
 - **THEN** the result is the same. A table can scroll in its own box.
 
+#### Scenario: Whole words
+- **WHEN** the same test finds a word with a line break inside, with a text size of 200%
+- **THEN** there is no such word at 360 pixels or wider, and at 320 pixels only a word that is wider than the content
+
+#### Scenario: Table with the keyboard
+- **WHEN** a person opens a report at 320 pixels with a text size of 200%, moves the focus to the table and presses the right arrow key
+- **THEN** the table scrolls, and its region has the name of the heading above it
+
 #### Scenario: City names with large text
 - **WHEN** a browser test opens `/` at 320 and 1024 pixels with a text size of 200%
 - **THEN** each city label has a `scrollWidth` that is not larger than its `clientWidth`

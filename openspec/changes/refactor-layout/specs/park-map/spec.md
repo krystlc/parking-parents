@@ -26,6 +26,10 @@ When the width of the window moves over 1024 pixels, the focus SHALL go to the e
 - **WHEN** a person opens a preview at 1100 pixels and changes the width to 1000 pixels, and back
 - **THEN** the preview stays open, and the focus is in the preview, also after Tab
 
+#### Scenario: Open preview during typing
+- **WHEN** a person types in the rail search at 1100 pixels with an open preview, the width changes to 1000 pixels, and the person presses Space
+- **THEN** the preview has the focus and stays open
+
 #### Scenario: Filter sheet during typing
 - **WHEN** a person types in the search field of the filter sheet at 1000 pixels and changes the width to 1100 pixels
 - **THEN** the search field of the rail has the focus, the text and the same text position
@@ -70,6 +74,10 @@ After a preview opens, the complete pin of the park SHALL be outside the preview
 #### Scenario: Each form of the preview
 - **WHEN** a browser test selects each visible park pin at 320 x 568, 390 x 800, 768 x 1024, 1024 x 768 and 1440 x 900 pixels, with reduced motion
 - **THEN** the box of the pin and the box of the preview do not overlap
+
+#### Scenario: Zoom with an open preview
+- **WHEN** a person opens a preview at 1024 x 768 or 1280 x 800 pixels and selects "Zoom in" two times and "Zoom out"
+- **THEN** after each zoom, the complete pin is in the map and outside the preview, and Escape gives the focus back to the pin
 
 #### Scenario: Low screen or large text
 - **WHEN** the same test runs at 390 x 300 and 1280 x 320 pixels, and with a text size of 200% at 320 x 568, 390 x 800, 600 x 800, 640 x 800, 768 x 1024, 1024 x 400 and 1280 x 320 pixels

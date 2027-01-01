@@ -141,7 +141,7 @@ The field border (`outline`) has 3.13 / 4.56 on `petal`. It has only 2.96 on dar
 
 **Width.** `useWide()` selects the form. Only one copy of the fields is on the page at a time, so the labels stay unique.
 
-**Window that moves over 1024 pixels.** The form changes, so the element with the focus goes off the page. An open preview stays open and takes the focus itself. From a filter field, the focus goes to the field with the same name, with the same text position. If there is no such field, it goes to the first control on the other side: the Filter button, or the search field of the rail. The filter sheet does not open without an action of the visitor.
+**Window that moves over 1024 pixels.** The form changes, so the element with the focus goes off the page. An open preview stays open and takes the focus itself. The focus is on the preview and not on its close button, so that the next key of a person who types does not close it. From a filter field, the focus goes to the field with the same name, with the same text position. If there is no such field, it goes to the first control on the other side: the Filter button, or the search field of the rail. The filter sheet does not open without an action of the visitor.
 
 | | Below 1024 pixels | From 1024 pixels |
 | --- | --- | --- |
@@ -165,7 +165,7 @@ The field border (`outline`) has 3.13 / 4.56 on `petal`. It has only 2.96 on dar
 | Point | Cause | Correction |
 | --- | --- | --- |
 | A. Two fast clicks on Filter leave the sheet open on a low screen | The sheet covers the button, so the second click is in the sheet and not on the overlay | Below 640 pixels: `max-h-[max(50dvh,calc(100dvh-7rem))]`. The Filter button ends at about 107 pixels, above the sheet. |
-| B. The preview covers the selected pin | The map does not move | After the opening: `map.panInside(position, { paddingTopLeft, paddingBottomRight })` with the size of the preview. The position is the tip of the pin, so add the pin (41 pixels high, 25 wide) and the map controls to the distances. Read `offsetWidth` and `offsetHeight`: the animation changes `getBoundingClientRect`. No animation of the map with reduced motion. This also applies to the side sheet and to the floating card. Call `invalidateSize` first: large text changes the size of the map, and Leaflet does not see this. The function runs again when the preview or the map changes its size. The usual area for the pin is below the count and next to the zoom buttons. If it is too small, the area is the column below the zoom buttons. If that is also too small, the preview becomes lower (minimum 96 pixels) and scrolls. The side sheet always leaves 6rem of the width. |
+| B. The preview covers the selected pin | The map does not move | After the opening: `map.panInside(position, { paddingTopLeft, paddingBottomRight })` with the size of the preview. The position is the tip of the pin, so add the pin (41 pixels high, 25 wide) and the map controls to the distances. Read `offsetWidth` and `offsetHeight`: the animation changes `getBoundingClientRect`. No animation of the map with reduced motion. This also applies to the side sheet and to the floating card. Call `invalidateSize` first: large text changes the size of the map, and Leaflet does not see this. The function runs again when the preview or the map changes its size, and after `zoomend`. After a zoom there is no animation, so that the pin stays on the page and can get the focus back. The usual area for the pin is below the count and next to the zoom buttons. If it is too small, the area is the column below the zoom buttons. If that is also too small, the preview becomes lower (minimum 96 pixels) and scrolls. The side sheet always leaves 6rem of the width. |
 | C. A long word breaks at 320 pixels and 200% text | The close button takes 72 of 256 pixels from the title | Put the close button in the empty space above the title, and give the title the full width. Use `wrap-break-word`. |
 
 ### 9. Header and footer
@@ -232,11 +232,13 @@ Keep the pictures outside the repository. The owner gets the pairs of step 3 fir
 
 ### 13. Large text
 
-- A row of labels, or of a label and a date, wraps. `body` has `wrap-break-word`, so a word that is longer than its line breaks, and no text is cut.
+- A row of labels, or of a label and a date, wraps.
+- No word breaks inside. The distances at the sides (`--spacing-side`, `--spacing-card`) are 1rem to 2rem with usual text, and have a limit in `vw`, so large text keeps its space. Only the title of the preview has `wrap-break-word`.
+- Two long words with a slash ("Formula/Breastfeeding") get a `<wbr>` after the slash, from `src/lib/large-text.ts`. The article files do not change.
 - The two columns of a park page depend on the width of `main` in `rem` (a container query). A media query in `rem` does not see the text size of the page. With usual text, the columns start at 768 pixels, as before.
 - The contents list of the Kit page is not narrower than its longest word.
 - The space at the sides of a button and of the empty report box has a limit in `vw`.
-- A table in an article scrolls in its own box.
+- A table in an article scrolls in its own box. `large-text.ts` makes the box: `role="region"`, `tabindex="0"`, and the heading above the table as its name.
 
 ## Questions for the owner
 
@@ -277,7 +279,6 @@ Seed one fault at a time, run the command, and restore the file. Each command mu
 - [`display: contents` on `main`] → Present browsers keep the landmark. The test reads `getByRole("main")` at 1280 pixels.
 - [A pan brings a new park into the area, and the selected pin becomes part of a cluster] → The focus goes to the map. The preview stays.
 - [A window moves over 1024 pixels] → An open preview stays open, and the focus stays in the same function. See decision 7.
-- [Very long words in a large title, at 200% text] → "Recreation" at 320 pixels, and "Checklist" at 320 and 768 pixels, break inside the word. They are not cut.
 - [Two sheets and one card in one component] → `float` is one more value of `side`, and `modal` is the only other difference.
 - [200% text on the report pages with tables] → A table can scroll in its own box. If a page needs more than class changes, stop and report.
 - [The theme PR changes in the review] → Rebase this branch on the theme, and run `pnpm verify` again.

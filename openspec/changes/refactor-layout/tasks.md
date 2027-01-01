@@ -42,3 +42,8 @@ One PR. Groups 1 to 5 are in sequence. No task deploys, or sends a request to Re
 - [x] 6.2 Let the text wrap at 200% (decision 13). Verify: the width test passes at six widths, and fails without the corrections.
 - [x] 6.3 Add a test for each of the faults 15 to 20. Verify: each fault makes a test fail.
 - [x] 6.4 Run `pnpm verify` and `openspec validate refactor-layout --strict` on a clean copy. Verify: exit code 0 for both.
+
+## 7. Corrections after the second check
+
+- [x] 7.1 Make the table box usable with the keyboard, keep words whole, put the focus on the preview, and keep the pin in the map after a zoom. Verify: the new tests pass, and fail without the corrections.
+- [ ] 7.2 Run `pnpm verify` and `openspec validate refactor-layout --strict` on a clean copy. Verify: exit code 0 for both.
