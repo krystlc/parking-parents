@@ -322,3 +322,10 @@
   font-weight: 700;
   box-shadow: 0 2px 5px rgb(0 0 0 / 0.2);
 }
+
+/* The map is light in both modes. On each map color, one of these two colors has a contrast of 3 or more.
+   The ring of the map itself is on the header, so it stays in `primary`. */
+.on-map :focus-visible:not(.leaflet-container) {
+  outline-color: var(--color-on-primary-container);
+  box-shadow: 0 0 0 2px var(--color-beige);
+}

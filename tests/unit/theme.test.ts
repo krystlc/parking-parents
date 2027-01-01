@@ -59,6 +59,12 @@ describe.each([
     expect(contrast(roles["inverse-primary"]!, roles["inverse-surface"]!)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("has a focus ring that is visible on each map color", () => {
+    // The worst map color is between the two ring colors. Its contrast with each of them is the square root of this value.
+    const beige = css.match(/--color-beige: (#[0-9a-f]{6});/)![1]!;
+    expect(contrast(roles["on-primary-container"]!, beige)).toBeGreaterThanOrEqual(3 ** 2);
+  });
+
   it.each(["surface", "surface-container-lowest"])("has a visible field border on %s", (surface) => {
     expect(contrast(roles.outline!, roles[surface]!)).toBeGreaterThanOrEqual(3);
   });

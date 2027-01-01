@@ -117,3 +117,34 @@ test("moves the filter panel only when the visitor permits motion", async ({ pag
   await openFilter(page);
   expect(await animations()).toBe(1);
 });
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`has a focus ring with two colors on the map in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto("/parks/");
+    for (const control of [
+      page.getByRole("button", { name: "Filter", exact: true }),
+      page.locator(".custom-cluster-icon").first(),
+      page.getByRole("button", { name: "Highland Recreation Complex" }),
+      page.getByRole("button", { name: "Zoom in" }),
+    ]) {
+      await control.focus();
+      await expect(control).toHaveCSS("outline-color", "rgb(95, 8, 47)");
+      await expect(control).toHaveCSS("box-shadow", "rgb(234, 242, 215) 0px 0px 0px 2px");
+    }
+  });
+}
+
+test("shows the focus ring above the mark of the current page", async ({ page }) => {
+  await page.goto("/parks/");
+  const blog = page.getByRole("banner").getByRole("link", { name: "Blog" });
+  const box = (await blog.boundingBox())!;
+  const pixel = (x: number) =>
+    page.screenshot({ clip: { x, y: Math.round(box.y + box.height / 2), width: 1, height: 1 } });
+  const isRingOnBothSides = async () =>
+    (await pixel(Math.round(box.x) - 3)).equals(await pixel(Math.round(box.x + box.width) + 2));
+  expect(await isRingOnBothSides(), "without the focus").toBe(false);
+  await blog.focus();
+  await expect.poll(isRingOnBothSides).toBe(true);
+});

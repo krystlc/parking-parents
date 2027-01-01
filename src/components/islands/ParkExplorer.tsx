@@ -24,7 +24,7 @@ export default function ParkExplorer({ parks }: { parks: MapPark[] }) {
 
   return (
     // `isolate` keeps the map controls, which have a high z-index, below the sheets
-    <div className="relative isolate h-full">
+    <div className="on-map relative isolate h-full">
       <FilterPanel filters={filters} onChange={changeFilters} />
       <ParkMap parks={matches} onSelect={openPreview} />
       <ParkPreview

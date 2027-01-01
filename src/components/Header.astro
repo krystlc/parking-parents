@@ -19,7 +19,7 @@ const pages = [
               <a
                 href={href}
                 aria-current={href === Astro.url.pathname ? "page" : undefined}
-                class="flex items-center gap-1.5 px-2.5 py-1.5 mx-px rounded-full text-label-lg transition-colors text-on-surface-variant hover:text-on-surface hover:bg-surface-container aria-[current=page]:text-on-secondary-container aria-[current=page]:bg-secondary-container"
+                class="relative focus-visible:z-10 flex items-center gap-1.5 px-2.5 py-1.5 mx-px rounded-full text-label-lg transition-colors text-on-surface-variant hover:text-on-surface hover:bg-surface-container aria-[current=page]:text-on-secondary-container aria-[current=page]:bg-secondary-container"
               >
                 <Icon class="shrink-0 size-5" />
                 <span class:list={[iconOnly && "sr-only"]}>{label}</span>
