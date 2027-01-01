@@ -15,6 +15,8 @@ interface Props {
   shareImage?: boolean;
   /** The content fills the screen and there is no footer. */
   fullscreen?: boolean;
+  /** From 1024 pixels, the header, the slot `rail` and the footer are in a column at the left of `main`. */
+  rail?: boolean;
   /** Search engines do not list the page. */
   noindex?: boolean;
 }
@@ -27,6 +29,7 @@ const {
   jsonLd = [],
   shareImage = false,
   fullscreen = false,
+  rail = false,
   noindex = false,
 } = Astro.props;
 const { pathname } = Astro.url;
@@ -59,9 +62,17 @@ const image = shareImage && absoluteUrl(shareImagePath(pathname));
     {articleTags.map((tag) => <meta property="article:tag" content={tag} />)}
     {jsonLd.map((data) => <script is:inline type="application/ld+json" set:html={serializeJsonLd(data)} />)}
   </head>
-  <body class:list={[fullscreen && "h-dvh flex flex-col overflow-hidden"]}>
-    <Header />
+  <body
+    class:list={[
+      fullscreen && "h-dvh flex flex-col overflow-hidden",
+      // The last row takes the remaining height, so the rail has no hole
+      rail && "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]",
+      rail && (fullscreen ? "lg:grid-rows-[auto_minmax(0,1fr)]" : "lg:min-h-dvh lg:grid-rows-[auto_auto_1fr]"),
+    ]}
+  >
+    <Header rail={rail} compact={fullscreen}><slot name="count" slot="count" /></Header>
+    <slot name="rail" />
     <slot />
-    {!fullscreen && <Footer />}
+    {!fullscreen && <Footer rail={rail} />}
   </body>
 </html>

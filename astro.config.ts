@@ -4,6 +4,7 @@ import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import { headingIds } from "./src/lib/heading-ids.ts";
+import { largeText } from "./src/lib/large-text.ts";
 
 export default defineConfig({
   site: "https://parkingparents.com",
@@ -13,7 +14,7 @@ export default defineConfig({
   markdown: {
     processor: satteri({
       features: { smartPunctuation: false },
-      hastPlugins: [headingIds],
+      hastPlugins: [headingIds, largeText],
     }),
   },
   vite: { plugins: [tailwindcss()] },

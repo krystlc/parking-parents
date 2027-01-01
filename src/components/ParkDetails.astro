@@ -39,12 +39,13 @@ const latest = reports[0];
   }
 </header>
 
-<div class="md:grid md:grid-cols-5 gap-8 space-y-8">
-  <div class="md:col-span-3 space-y-4">
+{/* Two columns from a screen of 768 pixels. The container is `main`. Its size is in the text size of the page, so large text has one column. */}
+<div class="@min-[45rem]:grid @min-[45rem]:grid-cols-5 gap-8 space-y-8">
+  <div class="@min-[45rem]:col-span-3 space-y-4">
     {latest && <RecentAlert report={latest} />}
     <section class="prose"><Content /></section>
   </div>
-  <aside class="md:col-span-2 space-y-8">
+  <aside class="@min-[45rem]:col-span-2 space-y-8">
     <ReportList reports={reports} />
     <NearbyParks park={park} />
   </aside>

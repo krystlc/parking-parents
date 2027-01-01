@@ -1,23 +1,110 @@
 ---
-import Hero from "../components/Hero.astro";
-import Base from "../layouts/Base.astro";
+import LinkTile from "../components/LinkTile.astro";
+import ParkCard from "../components/ParkCard.astro";
+import ParkFilter from "../components/ParkFilter.astro";
+import ReportAge from "../components/ReportAge.astro";
+import { badgeVariants } from "../components/ui/badge.ts";
 import { buttonVariants } from "../components/ui/button.tsx";
+import Card from "../components/ui/Card.astro";
+import Base from "../layouts/Base.astro";
+import { railPart, stage } from "../lib/classes.ts";
+import { getParks, getReports, parkSlugOf, pathOf } from "../lib/content.ts";
 import { HOME } from "../lib/routes.ts";
+import { frontmatter as kit } from "./kit.mdx";
+
+const reports = await getReports();
+// The park with the newest report is first. The parks without a report are last, in the sequence of their names.
+const parks = (await getParks())
+  .map((park) => ({ park, reports: reports.filter(({ id }) => parkSlugOf(id) === park.id) }))
+  .sort(
+    (a, b) =>
+      (b.reports[0]?.data.date ?? "").localeCompare(a.reports[0]?.data.date ?? "") ||
+      a.park.data.title.localeCompare(b.park.data.title),
+  );
+const newest = parks.find((entry) => entry.reports.length > 0);
+const cities = [...new Set(parks.map(({ park }) => park.data.address.city))].sort();
+
+const counts = [
+  { label: "Parks with restrooms", value: parks.filter(({ park }) => park.data.restrooms).length },
+  { label: "Field reports", value: reports.length },
+  { label: "Cities", value: cities.length },
+];
 ---
 
-<Base {...HOME} shareImage>
-  <main class="container mx-auto">
-    <Hero>
-      <Fragment slot="heading">
-        <img src="/logo.png" alt="Parking Parents" class="w-16 mx-auto" />
-        Park trips without the <em>"Are there restrooms?"</em> panic.
-      </Fragment>
-      We're logging every fenced-in playground, stroller-friendly path, and clean changing table in Tampa, so you can
-      actually enjoy the fresh air.
-      <Fragment slot="actions">
-        <a href="/parks/" class={buttonVariants()}>Find a Park</a>
-        <a href="/blog/" class={buttonVariants({ variant: "ghost" })}>See Latest Field Reports</a>
-      </Fragment>
-    </Hero>
+<Base {...HOME} shareImage rail>
+  <span slot="count" class:list={[badgeVariants({ variant: "tertiary", font: "mono" }), "uppercase"]}>
+    {parks.length} parks
+  </span>
+
+  <section slot="rail" aria-label="Filters and counts" class:list={[railPart, "space-y-6 py-4 max-lg:border-b lg:pt-6 lg:pb-0"]}>
+    <ParkFilter cities={cities} total={parks.length} />
+    <Card class="p-4">
+      <dl class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,4.5rem),1fr))] gap-2">
+        {
+          counts.map(({ label, value }) => (
+            <div class="flex flex-col-reverse justify-end">
+              <dt class="text-label-sm text-on-surface-variant">{label}</dt>
+              <dd class="font-display text-headline-sm">{value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </Card>
+  </section>
+
+  <main class:list={[stage, "flex flex-col gap-8 px-side py-6 sm:px-side-sm lg:px-side-lg lg:py-8"]}>
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      <Card tone="green" class:list={["flex flex-col justify-between gap-6 px-card-lg py-6", newest ? "xl:col-span-7" : "xl:col-span-12"]}>
+        <div>
+          <h1 class="text-headline-lg-mobile text-balance text-on-surface sm:text-headline-lg">
+            Park trips without the <em class="text-primary">"Are there restrooms?"</em> panic.
+          </h1>
+          <p class="mt-3 max-w-prose text-pretty">
+            We're logging every fenced-in playground, stroller-friendly path, and clean changing table in Tampa, so you can
+            actually enjoy the fresh air.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="/parks/" class:list={[buttonVariants(), "max-sm:w-full justify-center"]}>Find a Park</a>
+          <a href="/blog/" class:list={[buttonVariants({ variant: "secondary" }), "max-sm:w-full justify-center"]}>
+            See Latest Field Reports
+          </a>
+        </div>
+      </Card>
+      {
+        newest && (
+          <div class="grid xl:col-span-5">
+            <ParkCard {...newest} featured />
+          </div>
+        )
+      }
+    </div>
+
+    <section aria-label="Find Your Perfect Park">
+      <div class="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 class="text-headline-md">Find Your Perfect Park</h2>
+        <a href="/parks/" class="font-mono text-mono-sm uppercase text-primary hover:underline">Open the map</a>
+      </div>
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4">
+        {parks.map((entry) => <ParkCard {...entry} />)}
+      </div>
+    </section>
+
+    <section aria-label="Latest field reports">
+      <div class="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 class="text-headline-md">Latest field reports</h2>
+        <a href="/blog/" class="font-mono text-mono-sm uppercase text-primary hover:underline">The blog</a>
+      </div>
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-4">
+        {
+          reports.slice(0, 2).map((report, index) => (
+            <LinkTile href={pathOf(report)} title={report.data.title} tone={index === 0 ? "paper" : "blue"} action="Read the report">
+              Field report · <ReportAge date={report.data.date} />
+            </LinkTile>
+          ))
+        }
+        <LinkTile href="/kit/" title={kit.title} tone="petal" action="See the checklist">the Kit</LinkTile>
+      </div>
+    </section>
   </main>
 </Base>

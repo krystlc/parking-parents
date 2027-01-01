@@ -1,6 +1,7 @@
 ---
 import ParkExplorer from "../../components/islands/ParkExplorer.tsx";
 import Base from "../../layouts/Base.astro";
+import { railPart, stage } from "../../lib/classes.ts";
 import { getParks } from "../../lib/content.ts";
 import type { MapPark } from "../../lib/filters.ts";
 
@@ -18,10 +19,15 @@ const parks = (await getParks()).map(
 );
 ---
 
-<Base title="Find a Park | Parking Parents" fullscreen>
-  <main class="flex-1 min-h-0">
+<Base title="Find a Park | Parking Parents" fullscreen rail>
+  <main class="flex-1 min-h-0 lg:contents">
+    <h1 class="sr-only">Find a Park</h1>
     <ParkExplorer client:only="react" parks={parks}>
-      <p slot="fallback" class="p-8 text-center text-on-surface-variant">Loading the map. The map needs JavaScript.</p>
+      <div slot="fallback" class="lg:contents">
+        {/* The color of the rail, until the filters are there */}
+        <div class:list={[railPart, "max-lg:hidden"]}></div>
+        <p class:list={[stage, "p-8 text-center text-on-surface-variant"]}>Loading the map. The map needs JavaScript.</p>
+      </div>
     </ParkExplorer>
   </main>
 </Base>

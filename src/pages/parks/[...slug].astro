@@ -29,7 +29,7 @@ const isPark = entry.collection === "parks";
   ]}
   shareImage
 >
-  <main class:list={[container, "py-12 space-y-4"]}>
+  <main class:list={[container, "@container py-12 space-y-4"]}>
     <Breadcrumbs />
     {isPark ? <ParkDetails park={entry} /> : <ReportDetails report={entry} />}
   </main>

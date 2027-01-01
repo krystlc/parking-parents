@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import type { Page } from "@playwright/test";
 import { expect, test } from "./test.ts";
 
 const routes = readFileSync("tests/baseline/routes.txt", "utf8").split("\n");
@@ -55,5 +56,114 @@ for (const width of [320, 768]) {
         expect.soft(space, path).toBeGreaterThanOrEqual(16);
       }
     }
+  });
+}
+
+/** The text that is outside an ancestor with a background, a border or a clip. A box with a scroll bar shows all its text. */
+const cutText = (page: Page) =>
+  page.evaluate(() => {
+    const cut = new Set<string>();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement!;
+      const isForScreenReader = (element: Element | null): boolean =>
+        element !== null && (getComputedStyle(element).clipPath !== "none" || isForScreenReader(element.parentElement));
+      if (!node.textContent!.trim() || !parent.checkVisibility() || isForScreenReader(parent)) continue;
+      if (parent.closest("script, style, .leaflet-container")) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const lines = [...range.getClientRects()];
+      for (let box: Element = parent; box !== document.body; box = box.parentElement!) {
+        const style = getComputedStyle(box);
+        if (style.display === "inline" || style.display === "contents") continue;
+        if (style.overflowX === "auto") break;
+        const isBox =
+          style.backgroundColor !== "rgba(0, 0, 0, 0)" || style.borderRightWidth !== "0px" || style.overflowX !== "visible";
+        const { left, right } = box.getBoundingClientRect();
+        if (isBox && lines.some((line) => line.left < left - 1 || line.right > right + 1)) cut.add(node.textContent!.trim());
+      }
+    }
+    return [...cut];
+  });
+
+/** The words with a line break inside. The break can be only after a hyphen or a slash, or at a dash. */
+const brokenWords = (page: Page, minimum: number) =>
+  page.evaluate((minimum) => {
+    const broken: string[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement!;
+      if (!parent.checkVisibility() || parent.closest("script, style, .sr-only, .leaflet-container")) continue;
+      for (const { 0: word, index } of node.textContent!.matchAll(/[^\s/–—-]+/g)) {
+        const range = document.createRange();
+        const letters = [...word.matchAll(/./gsu)].map((letter) => {
+          range.setStart(node!, index + letter.index);
+          range.setEnd(node!, index + letter.index + letter[0].length);
+          return range.getBoundingClientRect();
+        });
+        const width = letters.reduce((sum, letter) => sum + letter.width, 0);
+        if (letters.at(-1)!.top > letters[0]!.top + 4 && width <= minimum) broken.push(word);
+      }
+    }
+    return broken;
+  }, minimum);
+
+for (const width of [320, 360, 390, 768, 1024, 1440]) {
+  for (const text of ["100%", "200%"]) {
+    test(`has no page that is wider than ${width} pixels with a text size of ${text}`, async ({ page }) => {
+      // In this week the alert with a recent report is visible
+      await page.clock.setFixedTime(new Date("2026-02-25T12:00:00-05:00"));
+      await page.setViewportSize({ width, height: 800 });
+      for (const path of pages) {
+        await page.goto(path);
+        await page.waitForLoadState("networkidle");
+        await page.addStyleTag({ content: `html { font-size: ${text} }` });
+        await page.evaluate(() => document.fonts.ready);
+        // On the map page, the body hides its overflow
+        const pageWidth = await page.evaluate(() =>
+          Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+        );
+        expect.soft(pageWidth, path).toBeLessThanOrEqual(width);
+        expect.soft(await cutText(page), path).toEqual([]);
+        // At 320 pixels, a word that is wider than the content can break
+        expect.soft(await brokenWords(page, width === 320 ? 288 : Infinity), path).toEqual([]);
+      }
+    });
+  }
+}
+
+for (const width of [320, 1024]) {
+  test(`shows the full city names with large text at ${width} pixels`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await page.addStyleTag({ content: "html { font-size: 200% }" });
+    await page.evaluate(() => document.fonts.ready);
+    const labels = page.getByRole("group", { name: "City" }).locator("label");
+    await expect(labels).toHaveCount(4);
+    for (const label of await labels.all()) {
+      // The selected city also has a check mark
+      await label.click();
+      const hidden = await label.evaluate((element) => element.scrollWidth - element.clientWidth);
+      expect.soft(hidden, (await label.textContent())!.trim()).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+for (const [path, name] of [
+  ["/parks/highland-recreation-complex/2026-02-15/", "Amenities & Facilities"],
+  ["/parks/julian-b-lane-park/2026-02-22/", "Amenities & Logistics"],
+] as const) {
+  test(`scrolls the table of ${path} with the keyboard`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(path);
+    await page.addStyleTag({ content: "html { font-size: 200% }" });
+    const region = page.getByRole("region", { name, exact: true });
+    await expect(region.getByRole("table")).toBeVisible();
+    // Chromium does not need it, but WebKit does
+    await expect(region).toHaveAttribute("tabindex", "0");
+    await region.focus();
+    await expect(region).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
   });
 }

@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Mail, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
@@ -66,14 +66,15 @@ export default function NewsletterForm() {
 
       {status !== "done" && (
         <>
-          <strong className="block text-center text-title-lg text-on-surface">
+          <strong className="block font-display text-headline-sm text-on-surface">
             Want us to email you with the latest field reports?
           </strong>
-          <form className="mt-6" onSubmit={send}>
-            <div className="relative max-w-lg">
-              <label className="sr-only" htmlFor="email">
-                Email
-              </label>
+          <form className="mt-4" onSubmit={send}>
+            <label className="sr-only" htmlFor="email">
+              Email
+            </label>
+            <div className="relative">
+              <Mail className="absolute inset-y-0 start-3 my-auto size-5 text-on-surface-variant" />
               {/* No `name`: a form that is sent before the script starts would put the address in the URL */}
               <Input
                 ref={input}
@@ -83,16 +84,11 @@ export default function NewsletterForm() {
                 readOnly={status === "pending"}
                 autoComplete="email"
                 placeholder="john@doe.com"
-                space="end"
               />
-              <Button
-                type="submit"
-                disabled={status === "pending"}
-                className="absolute end-1 top-1/2 -translate-y-1/2"
-              >
-                Subscribe
-              </Button>
             </div>
+            <Button type="submit" disabled={status === "pending"} className="mt-2 w-full justify-center">
+              Subscribe
+            </Button>
             {error && (
               <p role="alert" className="mt-2 text-center text-error font-bold">
                 {error}

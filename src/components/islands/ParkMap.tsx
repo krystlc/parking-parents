@@ -1,26 +1,38 @@
-import { divIcon, Icon, type LatLngTuple, type LeafletMouseEvent, type Map as LeafletMap } from "leaflet";
+import {
+  divIcon,
+  Icon,
+  type LatLngTuple,
+  type LeafletKeyboardEvent,
+  type LeafletMouseEvent,
+  type Map as LeafletMap,
+} from "leaflet";
 import "leaflet/dist/leaflet.css";
-import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png?url";
-import markerIcon from "leaflet/dist/images/marker-icon.png?url";
 import markerShadow from "leaflet/dist/images/marker-shadow.png?url";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type Ref } from "react";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import selectedPin from "../../assets/park-pin-selected.svg?url";
+import pin from "../../assets/park-pin.svg?url";
 import { createClusterIndex } from "../../lib/clusters.ts";
 import { isInArea, type Area, type MapPark } from "../../lib/filters.ts";
+import { PIN_SIZE } from "../../lib/pan-to-pin.ts";
 
 const TAMPA: LatLngTuple = [27.9506, -82.4572];
 const MAX_ZOOM = 18;
 
-// The default image paths of Leaflet do not work in a bundle
-const parkIcon = new Icon({
-  ...Icon.Default.prototype.options,
-  iconUrl: markerIcon,
-  iconRetinaUrl: markerIcon2x,
-  shadowUrl: markerShadow,
-} as ConstructorParameters<typeof Icon>[0]);
+const pinIcon = (iconUrl: string) =>
+  new Icon({ iconUrl, iconSize: PIN_SIZE, iconAnchor: [12, 41], shadowUrl: markerShadow, shadowSize: [41, 41] });
+const parkIcon = pinIcon(pin);
+const selectedIcon = pinIcon(selectedPin);
 
 const clusterIcon = (count: number) =>
   divIcon({ html: String(count), iconSize: [35, 35], className: "custom-cluster-icon" });
+
+/** Leaflet gives a marker the role `button`, but no keys. */
+const onPress = (action: (event: LeafletKeyboardEvent) => void) => (event: LeafletKeyboardEvent) => {
+  if (event.originalEvent.key !== "Enter" && event.originalEvent.key !== " ") return;
+  event.originalEvent.preventDefault(); // Space scrolls, and Enter would also press the button that gets the focus
+  action(event);
+};
 
 const viewOf = (map: LeafletMap): { area: Area; zoom: number } => {
   const bounds = map.getBounds();
@@ -33,11 +45,13 @@ const viewOf = (map: LeafletMap): { area: Area; zoom: number } => {
 interface Props {
   /** The parks that match the filters. */
   parks: MapPark[];
+  /** The park with the open preview. */
+  selected: string | undefined;
   onSelect: (slug: string, marker: HTMLElement | undefined) => void;
 }
 
 /** The markers and clusters of the parks in the visible area. */
-function Markers({ parks, onSelect }: Props) {
+function Markers({ parks, selected, onSelect }: Props) {
   const map = useMap();
   const [view, setView] = useState(() => viewOf(map));
   useMapEvents({ moveend: () => setView(viewOf(map)) });
@@ -53,6 +67,10 @@ function Markers({ parks, onSelect }: Props) {
 
     if ("cluster" in properties) {
       const { cluster_id: id, point_count: count } = properties;
+      const divide = () => {
+        map.getContainer().focus(); // The cluster with the focus goes off the page
+        map.setView(position, Math.min(index.getClusterExpansionZoom(id), MAX_ZOOM));
+      };
       return (
         <Marker
           key={`cluster-${id}-${count}`}
@@ -60,21 +78,22 @@ function Markers({ parks, onSelect }: Props) {
           icon={clusterIcon(count)}
           title={`${count} parks`}
           eventHandlers={{
-            click: () => map.setView(position, Math.min(index.getClusterExpansionZoom(id), MAX_ZOOM)),
+            click: divide,
+            keydown: onPress(divide),
           }}
         />
       );
     }
+    const select = (event: LeafletMouseEvent | LeafletKeyboardEvent) =>
+      onSelect(properties.slug, event.target.getElement());
     return (
       <Marker
         key={properties.slug}
         position={position}
-        icon={parkIcon}
+        icon={properties.slug === selected ? selectedIcon : parkIcon}
         title={properties.title}
         alt={properties.title}
-        eventHandlers={{
-          click: (event: LeafletMouseEvent) => onSelect(properties.slug, event.target.getElement()),
-        }}
+        eventHandlers={{ click: select, keydown: onPress(select) }}
       />
     );
   });
@@ -92,7 +111,7 @@ function VisitorView() {
   return null;
 }
 
-export default function ParkMap(props: Props) {
+export default function ParkMap({ ref, ...props }: Props & { ref: Ref<LeafletMap> }) {
   // Only the first view fits the parks. A change of the filters does not move the map.
   const [start] = useState(() => props.parks.map((park): LatLngTuple => [...park.coordinates]));
   const view =
@@ -101,7 +120,7 @@ export default function ParkMap(props: Props) {
       : { center: TAMPA, zoom: 12 };
 
   return (
-    <MapContainer className="h-full" maxZoom={MAX_ZOOM} {...view}>
+    <MapContainer ref={ref} className="h-full" maxZoom={MAX_ZOOM} {...view}>
       <TileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a>'
