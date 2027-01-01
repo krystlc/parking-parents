@@ -11,7 +11,7 @@ const { frontmatter, headings } = Astro.props;
 ---
 
 <Base title={frontmatter.title} description={frontmatter.description} shareImage>
-  <main class:list={[container, "grid grid-cols-1 md:grid-cols-12 gap-12 py-12"]}>
+  <main class:list={[container, "grid grid-cols-1 md:grid-cols-12 gap-[min(3rem,6.25vw)] py-12"]}>
     <Card as="article" tone="tint" class="prose md:col-span-8">
       <div class="p-4 sm:p-6"><slot /></div>
     </Card>

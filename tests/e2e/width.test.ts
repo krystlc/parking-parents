@@ -57,3 +57,38 @@ for (const width of [320, 768]) {
     }
   });
 }
+
+for (const width of [320, 390, 768, 1024, 1440]) {
+  for (const text of ["100%", "200%"]) {
+    test(`has no page that is wider than ${width} pixels with a text size of ${text}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      for (const path of pages) {
+        await page.goto(path);
+        await page.waitForLoadState("networkidle");
+        await page.addStyleTag({ content: `html { font-size: ${text} }` });
+        // On the map page, the body hides its overflow
+        const pageWidth = await page.evaluate(() =>
+          Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+        );
+        expect.soft(pageWidth, path).toBeLessThanOrEqual(width);
+      }
+    });
+  }
+}
+
+for (const width of [320, 1024]) {
+  test(`shows the full city names with large text at ${width} pixels`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await page.addStyleTag({ content: "html { font-size: 200% }" });
+    await page.evaluate(() => document.fonts.ready);
+    const labels = page.getByRole("group", { name: "City" }).locator("label");
+    await expect(labels).toHaveCount(4);
+    for (const label of await labels.all()) {
+      // The selected city also has a check mark
+      await label.click();
+      const hidden = await label.evaluate((element) => element.scrollWidth - element.clientWidth);
+      expect.soft(hidden, (await label.textContent())!.trim()).toBeLessThanOrEqual(0);
+    }
+  });
+}

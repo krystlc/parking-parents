@@ -22,7 +22,7 @@ const { title, description, date, vibe } = report.data;
     </div>
     <h3 class="text-headline-sm">{title}</h3>
     <p class="text-on-surface-variant mt-2 line-clamp-2">{description}</p>
-    <a href={pathOf(report)} class:list={[buttonVariants({ variant: "secondary" }), "mt-4"]}>
+    <a href={pathOf(report)} class:list={[buttonVariants({ variant: "secondary" }), "mt-4 flex-wrap"]}>
       Read Full Report <ArrowRight class="shrink-0 size-5" />
     </a>
   </div>
