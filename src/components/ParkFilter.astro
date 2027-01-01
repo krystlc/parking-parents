@@ -66,6 +66,6 @@ const legend = "mb-2 font-mono text-mono-sm uppercase text-primary";
   };
 
   filter.addEventListener("change", update);
-  // A browser can restore the inputs after a reload
-  update();
+  // After a reload or Back, a browser can restore the inputs. It does this before `pageshow`, and sends no `change`.
+  addEventListener("pageshow", update);
 </script>

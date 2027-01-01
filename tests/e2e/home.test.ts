@@ -208,3 +208,16 @@ test.describe("filter", () => {
     await context.close();
   });
 });
+
+test("applies the filter that the browser restores after Back", async ({ page }) => {
+  await page.goto("/");
+  await choose(page, "Tampa");
+  await choose(page, "Restrooms");
+  await expect(cards(page)).toHaveCount(2);
+  await page.goto("/kit/");
+  await page.goBack();
+  await expect(page.getByRole("radio", { name: "Tampa" })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Restrooms" })).toBeChecked();
+  await expect(status(page)).toHaveText("2 of 5 parks");
+  await expect(cards(page)).toHaveCount(2);
+});
