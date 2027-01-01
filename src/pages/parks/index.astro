@@ -6,13 +6,15 @@ import { getParks } from "../../lib/content.ts";
 import type { MapPark } from "../../lib/filters.ts";
 
 const parks = (await getParks()).map(
-  ({ id, data: { title, description, address, fenced, shade, terrain, coordinates } }): MapPark => ({
+  ({ id, data: { title, description, address, fenced, shade, restrooms, terrain, coordinates } }): MapPark => ({
     slug: id,
     title,
     description,
     street: address.street,
+    city: address.city,
     fenced,
     shade,
+    restrooms,
     terrain,
     coordinates,
   }),

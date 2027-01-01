@@ -1,19 +1,7 @@
-import { Accessibility, Search, ShieldCheck } from "lucide-react";
-import type { ParkFilters } from "../../lib/filters.ts";
-import type { TerrainType } from "../../lib/terrain.ts";
-import { Input } from "../ui/input.tsx";
+import { Accessibility, ChevronDown, Search, ShieldCheck } from "lucide-react";
+import { FLAGS, SURFACES, type ParkFilters } from "../../lib/filters.ts";
+import { Input, field } from "../ui/input.tsx";
 import { optionVariants } from "../ui/option.ts";
-
-const SURFACES: { label: string; value: TerrainType }[] = [
-  { label: "Paved Paths (Stroller friendly)", value: "paved" },
-  { label: "Rubber Flooring", value: "rubber" },
-  { label: "Wood Chips", value: "woodchips" },
-];
-
-const FLAGS = [
-  { label: "Fully Fenced-In", name: "f" },
-  { label: "Shaded Play Area", name: "s" },
-] as const;
 
 const option = optionVariants({ variant: "row" });
 const control = "size-4 shrink-0 accent-primary";
@@ -21,11 +9,12 @@ const heading = "flex items-center gap-1 text-label-lg text-on-surface";
 
 export interface FilterProps {
   filters: ParkFilters;
+  cities: string[];
   onChange: (filters: ParkFilters) => void;
 }
 
 /** The fields of the filters, for the rail and for the sheet. */
-export default function FilterFields({ filters, onChange }: FilterProps) {
+export default function FilterFields({ filters, cities, onChange }: FilterProps) {
   return (
     <div className="space-y-4">
       <div className="relative">
@@ -37,6 +26,22 @@ export default function FilterFields({ filters, onChange }: FilterProps) {
           value={filters.q}
           onChange={(event) => onChange({ ...filters, q: event.target.value })}
         />
+      </div>
+
+      <div className="relative">
+        {/* The arrow of the browser is on the round border */}
+        <select
+          aria-label="City"
+          className={`${field} appearance-none ps-4 pe-10`}
+          value={filters.c}
+          onChange={(event) => onChange({ ...filters, c: event.target.value })}
+        >
+          <option value="">All cities</option>
+          {cities.map((city) => (
+            <option key={city}>{city}</option>
+          ))}
+        </select>
+        <ChevronDown className="pointer-events-none absolute inset-y-0 end-3 my-auto size-5 text-on-surface-variant" />
       </div>
 
       <fieldset className="space-y-1">

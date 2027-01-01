@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FILTERS, filterQuery, isInArea, matchesFilters, parseFilters } from "../../src/lib/filters.ts";
+import { DEFAULT_FILTERS, filterNames, filterQuery, isInArea, matchesFilters, parseFilters } from "../../src/lib/filters.ts";
 import { parks } from "./baseline-parks.ts";
+
+const CITIES = ["Largo", "Tampa", "Thonotosassa"];
 
 const find = (change: Partial<typeof DEFAULT_FILTERS>) =>
   parks.filter((park) => matchesFilters(park, { ...DEFAULT_FILTERS, ...change })).map((park) => park.slug);
@@ -25,15 +27,46 @@ describe("filters", () => {
     expect(find({ t: "rubber" })).toEqual([]);
     expect(find({ t: "paved" })).toHaveLength(5);
   });
+
+  it("filters by city", () => {
+    expect(find({ c: "Tampa" })).toEqual(["cross-creek-park", "flatwoods-park", "julian-b-lane-park"]);
+    const near = parks.map((park) => ({ ...park, city: "Tampa Heights" }));
+    expect(near.filter((park) => matchesFilters(park, { ...DEFAULT_FILTERS, c: "Tampa" }))).toEqual([]);
+  });
+
+  it("filters by restrooms", () => {
+    expect(find({ r: true })).not.toContain("cross-creek-park");
+    expect(find({ r: true })).toHaveLength(4);
+    expect(find({ c: "Tampa", r: true })).toEqual(["flatwoods-park", "julian-b-lane-park"]);
+  });
+
+  it("names the active filters", () => {
+    expect(filterNames(DEFAULT_FILTERS)).toEqual([]);
+    expect(filterNames({ q: "park", c: "Tampa", f: true, s: false, r: true, t: "rubber" })).toEqual([
+      "Tampa",
+      "Fully Fenced-In",
+      "Restrooms",
+      "Rubber Flooring",
+      "Search: park",
+    ]);
+  });
 });
 
 describe("filters in the URL", () => {
   it("reads an old link", () => {
-    expect(parseFilters("?q=&f=true&s=false&r=false&sw=false&st=false")).toEqual({ ...DEFAULT_FILTERS, f: true });
+    expect(parseFilters("?q=&f=true&s=false&r=false&sw=false&st=false", CITIES)).toEqual({ ...DEFAULT_FILTERS, f: true });
   });
 
   it("ignores incorrect values and uses the first text", () => {
-    expect(parseFilters("f=1&t=lava&q=a&q=b")).toEqual({ ...DEFAULT_FILTERS, q: "a" });
+    expect(parseFilters("f=1&t=lava&q=a&q=b", CITIES)).toEqual({ ...DEFAULT_FILTERS, q: "a" });
+  });
+
+  it.each(["c=Lutz", "c=tampa", "c=Tampa+Heights", "c=", "t=grass", "r=1"])("ignores %s", (query) => {
+    expect(parseFilters(query, CITIES)).toEqual(DEFAULT_FILTERS);
+  });
+
+  it("reads the city and the restrooms", () => {
+    expect(parseFilters("?c=Tampa&r=true", CITIES)).toEqual({ ...DEFAULT_FILTERS, c: "Tampa", r: true });
   });
 
   it("writes only active filters", () => {
@@ -42,8 +75,8 @@ describe("filters in the URL", () => {
   });
 
   it("reads the values that it writes", () => {
-    const filters = { q: "a & b=c", f: true, s: true, t: "woodchips" } as const;
-    expect(parseFilters(filterQuery(filters))).toEqual(filters);
+    const filters = { q: "a & b=c", c: "Tampa", f: true, s: true, r: true, t: "woodchips" } as const;
+    expect(parseFilters(filterQuery(filters), CITIES)).toEqual(filters);
   });
 });
 

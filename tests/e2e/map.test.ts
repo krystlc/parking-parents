@@ -12,7 +12,7 @@ const PARKS = [
 const markers = (page: Page) => page.locator(".leaflet-marker-icon");
 const parkMarkers = (page: Page) => page.locator("img.leaflet-marker-icon");
 const clusters = (page: Page) => page.locator(".custom-cluster-icon");
-const filterButton = (page: Page) => page.getByRole("button", { name: "Filter", exact: true });
+const filterButton = (page: Page) => page.getByRole("button", { name: /^Filter/ });
 const filterPanel = (page: Page) => page.getByRole("dialog", { name: "Find Your Perfect Park" });
 
 /** The sum of the park markers and the numbers in the clusters. */
@@ -329,7 +329,7 @@ test.describe("filters in the rail", () => {
     await page.goto("/parks/");
     const clear = page.getByRole("button", { name: "Clear All Filters" });
     await filterRail(page).getByLabel("Search").focus();
-    for (let step = 0; step < 4; step++) await page.keyboard.press("Tab");
+    for (let step = 0; step < 6; step++) await page.keyboard.press("Tab");
     await expect(clear).toBeFocused();
     await expect(clear).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => [scrollY, document.body.scrollTop])).toEqual([0, 0]);
@@ -738,3 +738,84 @@ test("asks OpenStreetMap for the tile of each park", async ({ page }) => {
     await expect.poll(() => tiles.some((tile) => tile.endsWith(`/${zoom}/${x}/${y}.png`)), title).toBe(true);
   }
 });
+
+test.describe("city and restrooms", () => {
+  const city = (page: Page) => page.getByRole("combobox", { name: "City" });
+  const restrooms = (page: Page) => page.getByRole("checkbox", { name: "Restrooms" });
+
+  for (const width of [1024, 1280]) {
+    test(`are in the rail at ${width} pixels`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/parks/");
+      await expect(city(page)).toBeInViewport();
+      await expect(restrooms(page)).toBeInViewport();
+      expect(await city(page).getByRole("option").allTextContents()).toEqual(["All cities", "Largo", "Tampa", "Thonotosassa"]);
+      await city(page).selectOption("Tampa");
+      await restrooms(page).check();
+      await expect(status(page)).toHaveText("2 of 5 parks");
+      await expect(page).toHaveURL("/parks/?c=Tampa&r=true");
+      for (const name of ["Flatwoods Park", "Julian B Lane Riverfront Park"]) await expect(pin(page, name)).toBeVisible();
+      await page.getByRole("button", { name: "Clear All Filters" }).click();
+      await expect(city(page)).toHaveValue("");
+      await expect(restrooms(page)).not.toBeChecked();
+      await expect(page).toHaveURL("/parks/");
+    });
+  }
+
+  test("show a focus ring", async ({ page }) => {
+    await page.goto("/parks/");
+    await page.getByLabel("Search").focus();
+    await page.keyboard.press("Tab");
+    await expect(city(page)).toBeFocused();
+    await expect(city(page)).toHaveCSS("outline-width", "2px");
+    await expect(city(page)).toHaveCSS("outline-style", "solid");
+  });
+
+  test("are in the number on the Filter button", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/parks/?c=Tampa&r=true");
+    await expect(filterButton(page)).toHaveAccessibleName("Filter (2)");
+    await filterButton(page).click();
+    await page.getByRole("button", { name: "Clear All Filters" }).click();
+    await page.keyboard.press("Escape");
+    await expect(filterButton(page)).toHaveAccessibleName("Filter");
+  });
+
+  test("ignore incorrect values, and read a link of the map from before these filters", async ({ page }) => {
+    await page.goto("/parks/?f=1&t=lava&q=a&q=b&c=Lutz");
+    await expect(page.getByLabel("Search")).toHaveValue("a");
+    await expect(city(page)).toHaveValue("");
+    await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
+    await expect(page).toHaveURL("/parks/?q=a");
+
+    await page.goto("/parks/?q=park&f=true&s=true&t=paved");
+    await expect(page.getByLabel("Search")).toHaveValue("park");
+    for (const name of ["Fully Fenced-In", "Shaded Play Area"]) await expect(page.getByRole("checkbox", { name })).toBeChecked();
+    await expect(page.getByRole("radio", { name: "Paved Paths" })).toBeChecked();
+    await expect(city(page)).toHaveValue("");
+    await expect(restrooms(page)).not.toBeChecked();
+  });
+
+  test("keep the focus of the city when the window becomes larger than 1024 pixels", async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await page.goto("/parks/?c=Tampa");
+    await filterButton(page).click();
+    await filterPanel(page).getByLabel("City").focus();
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await expect(filterRail(page).getByLabel("City")).toBeFocused();
+    await expect(filterRail(page).getByLabel("City")).toHaveValue("Tampa");
+  });
+});
+
+for (const text of ["100%", "200%"]) {
+  test(`shows the number of filters next to the map controls at 320 pixels with a text size of ${text}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("/parks/?c=Tampa&r=true");
+    if (text === "200%") await largeText(page);
+    const button = await boxOf(filterButton(page));
+    expect(button.x + button.width).toBeLessThanOrEqual(320);
+    for (const other of [status(page), page.getByRole("button", { name: "Zoom in" }), page.getByRole("button", { name: "Zoom out" })]) {
+      expect(overlap(button, await boxOf(other))).toBe(false);
+    }
+  });
+}
