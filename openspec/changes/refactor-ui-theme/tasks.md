@@ -17,15 +17,15 @@ One PR. Groups 1 to 4 are in sequence. No task deploys, or sends a request to Re
 
 ## 3. Islands
 
-- [ ] 3.1 Write `ui/input.tsx`. Use it and the button in `NewsletterForm` and `SaveButton`. Verify: the present component tests pass without a change.
-- [ ] 3.2 Move the focus to the success text after a signup, and replace the endless pulse animation. Add the browser test. Verify: the test fails with fault 8.
-- [ ] 3.3 Give the check boxes, radio buttons and the Filter button the new classes. Verify: the present filter tests pass.
-- [ ] 3.4 Write `ui/sheet.tsx` with the rules of decision 3, use it in `FilterPanel` and `ParkPreview`, and delete `Panel.tsx`. Add the two map tests. Verify: all map tests pass, and fail with faults 3, 4 and 5.
+- [x] 3.1 Write `ui/input.tsx`. Use it and the button in `NewsletterForm` and `SaveButton`. Verify: the present component tests pass without a change.
+- [x] 3.2 Move the focus to the success text after a signup, and replace the endless pulse animation. Add the browser test. Verify: the test fails with fault 8.
+- [x] 3.3 Give the check boxes, radio buttons and the Filter button the new classes. Verify: the present filter tests pass.
+- [x] 3.4 Write `ui/sheet.tsx` with the rules of decision 3, use it in `FilterPanel` and `ParkPreview`, and delete `Panel.tsx`. Add the two map tests. Verify: all map tests pass, and fail with faults 3, 4 and 5.
 
 ## 4. Checks
 
-- [ ] 4.1 Write `tests/e2e/theme.test.ts`. Verify: it passes, and fails with faults 2, 6, 7 and 9.
-- [ ] 4.2 Compare the sizes and the island count with the limits in the spec. Verify: the commands in the spec.
-- [ ] 4.3 Change the styling line in `README.md` (theme file and `src/components/ui/`). Verify: the paths exist.
-- [ ] 4.4 Take the screenshots of 1.1 again and compare them with the guide. Verify: 48 files, and a list of visible differences for the PR.
+- [x] 4.1 Write `tests/e2e/theme.test.ts`. Verify: it passes, and fails with faults 2, 6, 7 and 9.
+- [x] 4.2 Compare the sizes and the island count with the limits in the spec. Verify: the commands in the spec.
+- [x] 4.3 Change the styling line in `README.md` (theme file and `src/components/ui/`). Verify: the paths exist.
+- [x] 4.4 Take the screenshots of 1.1 again and compare them with the guide. Verify: 48 files, and a list of visible differences for the PR.
 - [ ] 4.5 Run `pnpm verify` on a clean copy. Verify: exit code 0, and `git diff --stat main -- content worker public tests/baseline scripts` is empty.
