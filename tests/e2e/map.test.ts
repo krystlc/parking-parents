@@ -640,3 +640,18 @@ test("gives the focus to the map after a click on a cluster", async ({ page }) =
   await expect(clusters(page).filter({ hasText: "3" })).toHaveCount(0);
   await expect(page.locator(".leaflet-container")).toBeFocused();
 });
+
+for (const [width, height] of [
+  [1280, 320],
+  [1024, 400],
+] as const) {
+  test(`gives the filters half of a screen of ${width} x ${height} pixels with large text`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/parks/");
+    await largeText(page);
+    expect((await boxOf(filterRail(page))).height).toBeGreaterThanOrEqual(height / 2);
+    const kit = page.getByRole("banner").getByRole("link", { name: "the Kit" });
+    await kit.focus();
+    await expect(kit).toBeInViewport({ ratio: 1 });
+  });
+}
