@@ -159,6 +159,8 @@ for (const [path, name] of [
     await page.addStyleTag({ content: "html { font-size: 200% }" });
     const region = page.getByRole("region", { name, exact: true });
     await expect(region.getByRole("table")).toBeVisible();
+    // Chromium does not need it, but WebKit does
+    await expect(region).toHaveAttribute("tabindex", "0");
     await region.focus();
     await expect(region).toBeFocused();
     await page.keyboard.press("ArrowRight");
