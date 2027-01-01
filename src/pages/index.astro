@@ -1,7 +1,7 @@
 ---
 import Hero from "../components/Hero.astro";
 import Base from "../layouts/Base.astro";
-import { button } from "../lib/classes.ts";
+import { buttonVariants } from "../components/ui/button.tsx";
 import { HOME } from "../lib/routes.ts";
 ---
 
@@ -15,8 +15,8 @@ import { HOME } from "../lib/routes.ts";
       We're logging every fenced-in playground, stroller-friendly path, and clean changing table in Tampa, so you can
       actually enjoy the fresh air.
       <Fragment slot="actions">
-        <a href="/parks/" class={button()}>Find a Park</a>
-        <a href="/blog/" class={button("ghost")}>See Latest Field Reports</a>
+        <a href="/parks/" class={buttonVariants()}>Find a Park</a>
+        <a href="/blog/" class={buttonVariants({ variant: "ghost" })}>See Latest Field Reports</a>
       </Fragment>
     </Hero>
   </main>

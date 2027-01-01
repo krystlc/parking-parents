@@ -8,14 +8,14 @@ const { headings } = Astro.props;
 ---
 
 <nav aria-labelledby="toc-title" class="space-y-1" data-toc>
-  <p id="toc-title" class="text-xs font-bold uppercase tracking-widest mb-4">On this page</p>
+  <p id="toc-title" class="text-label-sm uppercase mb-4">On this page</p>
   <ul class="space-y-2">
     {
       headings.map(({ slug, text }) => (
         <li>
           <a
             href={`#${slug}`}
-            class="text-sm block py-1 border-l-2 pl-4 border-transparent text-muted hover:text-default transition-colors aria-[current]:border-default aria-[current]:font-semibold aria-[current]:text-primary focus-visible:outline-primary"
+            class="block py-1 border-l-2 pl-4 border-transparent text-on-surface-variant hover:text-on-surface transition-colors aria-[current]:border-primary aria-[current]:font-bold aria-[current]:text-primary"
           >
             {text}
           </a>

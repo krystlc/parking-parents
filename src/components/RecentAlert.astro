@@ -1,9 +1,9 @@
 ---
 import { ArrowRight, TriangleAlert } from "@lucide/astro";
 import type { CollectionEntry } from "astro:content";
-import { button } from "../lib/classes.ts";
 import { pathOf } from "../lib/content.ts";
 import { shortDate } from "../lib/dates.ts";
+import { buttonVariants } from "./ui/button.tsx";
 
 interface Props {
   report: CollectionEntry<"reports">;
@@ -12,15 +12,15 @@ const { report } = Astro.props;
 ---
 
 <div hidden data-recent-alert={report.data.date} class="mb-6">
-  <div class="rounded-lg p-4 flex gap-2.5 bg-info/10 text-info">
+  <div class="rounded-lg p-4 flex gap-2.5 bg-secondary-container text-on-secondary-container">
     <TriangleAlert class="shrink-0 size-5" />
-    <div class="min-w-0 flex-1 text-sm">
-      <p class="font-medium">Recent Field Update</p>
-      <p class="mt-1 opacity-90">
+    <div class="min-w-0 flex-1">
+      <p class="text-title-md">Recent Field Update</p>
+      <p class="mt-1">
         A parent shared a fresh update for this park on {shortDate(report.data.date)}. It might contain important info
         about current conditions.
       </p>
-      <a href={pathOf(report)} class:list={[button("plain", "xs"), "mt-2.5"]}>
+      <a href={pathOf(report)} class:list={[buttonVariants({ variant: "outline", size: "sm" }), "mt-2.5"]}>
         Read Update <ArrowRight class="shrink-0 size-4" />
       </a>
     </div>

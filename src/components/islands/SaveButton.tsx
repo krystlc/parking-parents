@@ -1,7 +1,7 @@
 import { HeartMinus, HeartPlus } from "lucide-react";
 import { useState } from "react";
-import { button } from "../../lib/classes.ts";
 import { favoriteId, readFavorites, toggleFavorite } from "../../lib/favorites.ts";
+import { Button } from "../ui/button.tsx";
 
 // A browser that blocks storage throws on each access to `localStorage`
 function isFavorite(slug: string): boolean {
@@ -23,14 +23,9 @@ export default function SaveButton({ slug }: { slug: string }) {
     }
   };
   return (
-    <button
-      type="button"
-      aria-pressed={saved}
-      className={`${button("plain")} ${saved ? "text-red-500" : ""}`}
-      onClick={toggle}
-    >
-      <Icon className="shrink-0 size-5" />
+    <Button variant="outline" size="sm" className="my-1" aria-pressed={saved} onClick={toggle}>
+      <Icon className={saved ? "shrink-0 size-5 text-primary" : "shrink-0 size-5"} />
       Save
-    </button>
+    </Button>
   );
 }

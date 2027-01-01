@@ -177,4 +177,100 @@ test.describe("panels", () => {
     await preview.getByRole("link", { name: "View Full Details & Updates" }).click();
     await expect(page).toHaveURL("/parks/highland-recreation-complex/");
   });
+
+  for (const way of ["Escape", "the close button"]) {
+    test(`returns the focus to the marker after ${way}`, async ({ page }) => {
+      await page.goto("/parks/");
+      const marker = page.getByRole("button", { name: "Highland Recreation Complex" });
+      await marker.click();
+      const preview = page.getByRole("dialog", { name: "Highland Recreation Complex" });
+      await expect(preview).toBeVisible();
+      if (way === "Escape") await page.keyboard.press("Escape");
+      else await preview.getByRole("button", { name: "Close" }).click();
+      await expect(preview).toBeHidden();
+      await expect(marker).toBeFocused();
+    });
+  }
+
+  test("opens the filter panel above the map controls, and closes it with a click outside", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/parks/");
+    const zoomIn = (await page.getByRole("button", { name: "Zoom in" }).boundingBox())!;
+    await filterButton(page).click();
+    await expect(filterPanel(page)).toBeVisible();
+    await filterPanel(page).evaluate((panel) => Promise.all(panel.getAnimations().map(({ finished }) => finished)));
+    const isInPanel = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x!, y!)?.closest("[role=dialog]") != null,
+      [zoomIn.x + zoomIn.width / 2, zoomIn.y + zoomIn.height / 2],
+    );
+    expect(isInPanel).toBe(true);
+
+    await page.mouse.click(1200, 450);
+    await expect(filterPanel(page)).toBeHidden();
+  });
+
+  test("closes the filter panel with the second of two fast clicks", async ({ page }) => {
+    await page.goto("/parks/");
+    await filterButton(page).dblclick();
+    await expect(filterPanel(page)).toBeHidden();
+    await expect(filterButton(page)).toBeFocused();
+  });
+
+  test("has round corners only on the free sides", async ({ page }) => {
+    await page.goto("/parks/");
+    await filterButton(page).click();
+    await page.setViewportSize({ width: 390, height: 800 });
+    await expect(filterPanel(page)).toHaveCSS("border-radius", "28px 28px 0px 0px");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(filterPanel(page)).toHaveCSS("border-radius", "0px 28px 28px 0px");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Highland Recreation Complex" }).click();
+    await expect(page.getByRole("dialog", { name: "Highland Recreation Complex" })).toHaveCSS(
+      "border-radius",
+      "28px 0px 0px 28px",
+    );
+  });
+
+  test("shows all of the park preview on a small phone", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto("/parks/");
+    await page.getByRole("button", { name: "Highland Recreation Complex" }).click();
+    const preview = page.getByRole("dialog", { name: "Highland Recreation Complex" });
+    await expect(preview).toBeVisible();
+    expect(await preview.evaluate((panel) => panel.scrollHeight - panel.clientHeight)).toBe(0);
+  });
+
+  /** How much of the content is at the right of the panel, where nobody can see it. */
+  const hiddenWidth = (panel: ReturnType<typeof filterPanel>) =>
+    panel.evaluate((element) => element.scrollWidth - element.clientWidth);
+
+  test("keeps the close button in the preview of a park with a very long word", async ({ page }) => {
+    const name = "Wolfeschlegelsteinhausenbergerdorff Park";
+    await page.route("**/parks/", async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: (await response.text()).replaceAll("Highland Recreation Complex", name) });
+    });
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto("/parks/");
+    await page.getByRole("button", { name }).click();
+    const preview = page.getByRole("dialog", { name });
+    await expect(preview.getByRole("button", { name: "Close" })).toBeInViewport({ ratio: 1 });
+    expect(await hiddenWidth(preview)).toBe(0);
+  });
+
+  for (const width of [320, 390]) {
+    test(`has no cut content with large text at ${width} pixels`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/parks/");
+      await page.addStyleTag({ content: "html { font-size: 200% }" });
+      await filterButton(page).click();
+      expect(await hiddenWidth(filterPanel(page))).toBe(0);
+      const apply = filterPanel(page).getByRole("button", { name: "Apply" });
+      await apply.scrollIntoViewIfNeeded();
+      await expect(apply).toBeInViewport({ ratio: 1 });
+      await apply.click();
+      await page.getByRole("button", { name: "Highland Recreation Complex" }).click();
+      expect(await hiddenWidth(page.getByRole("dialog", { name: "Highland Recreation Complex" }))).toBe(0);
+    });
+  }
 });

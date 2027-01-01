@@ -49,7 +49,7 @@ Parking Parents is a high-utility discovery platform for parents. It bridges the
 
 * **Framework:** Astro 7 with static pages, and React 19 for the interactive parts
 * **Language:** TypeScript (strict)
-* **Styling:** Tailwind CSS v4 (colors and prose rules in `src/styles/global.css`)
+* **Styling:** Tailwind CSS v4 (colors, fonts, type scale and prose rules in `src/styles/global.css`), and reusable parts in `src/components/ui/`, with Radix for the sheet
 * **Content:** Astro content collections, validated with Zod at build time
 * **Map:** Leaflet with Supercluster
 * **Newsletter API:** Hono in a Cloudflare Worker, which also serves the static files, and Resend for the mailing list

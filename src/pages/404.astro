@@ -1,7 +1,7 @@
 ---
 import Hero from "../components/Hero.astro";
 import Base from "../layouts/Base.astro";
-import { button } from "../lib/classes.ts";
+import { buttonVariants } from "../components/ui/button.tsx";
 ---
 
 <Base title="Page not found | Parking Parents" noindex>
@@ -9,7 +9,7 @@ import { button } from "../lib/classes.ts";
     <Hero>
       <Fragment slot="heading">Page not found</Fragment>
       This page does not exist.
-      <a slot="actions" href="/parks/" class={button()}>Find a Park</a>
+      <a slot="actions" href="/parks/" class={buttonVariants()}>Find a Park</a>
     </Hero>
   </main>
 </Base>

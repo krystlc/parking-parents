@@ -1,8 +1,9 @@
 ---
 import { Box } from "@lucide/astro";
 import type { CollectionEntry } from "astro:content";
-import { badge, button } from "../lib/classes.ts";
 import ReportCard from "./ReportCard.astro";
+import { badgeVariants } from "./ui/badge.ts";
+import { buttonVariants } from "./ui/button.tsx";
 
 interface Props {
   reports: CollectionEntry<"reports">[];
@@ -12,8 +13,8 @@ const { reports } = Astro.props;
 
 <section>
   <div class="flex items-center justify-between mb-8">
-    <h2 class="text-2xl font-bold flex items-center gap-2"><Box class="size-[1em]" /> Field Reports</h2>
-    <span class={badge("subtleInfo")}>{reports.length} {reports.length === 1 ? "Update" : "Updates"}</span>
+    <h2 class="text-headline-md flex items-center gap-2"><Box class="size-[1em]" /> Field Reports</h2>
+    <span class={badgeVariants({ variant: "secondary" })}>{reports.length} {reports.length === 1 ? "Update" : "Updates"}</span>
   </div>
   {
     reports.length > 0 ? (
@@ -23,9 +24,9 @@ const { reports } = Astro.props;
         ))}
       </div>
     ) : (
-      <div class="text-center p-10 border-2 border-dashed border-gray-200 dark:border-gray-800 rounded-2xl">
-        <p class="text-muted">No field reports yet. Be the first to share an update!</p>
-        <button type="button" disabled class:list={[button("ghost"), "mt-2"]}>
+      <div class="text-center p-10 border-2 border-dashed rounded-lg">
+        <p class="text-on-surface-variant">No field reports yet. Be the first to share an update!</p>
+        <button type="button" disabled class:list={[buttonVariants({ variant: "ghost" }), "mt-2"]}>
           Submit a correction
         </button>
       </div>

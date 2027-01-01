@@ -1,6 +1,6 @@
 ---
 import { CircleCheck, ClipboardCheck } from "@lucide/astro";
-import { button } from "../lib/classes.ts";
+import { buttonVariants } from "./ui/button.tsx";
 
 interface Props {
   /** The first line of the copied text. */
@@ -11,7 +11,7 @@ const { title } = Astro.props;
 
 <div data-checklist={title}>
   <slot />
-  <button type="button" class:list={[button("soft", "sm"), "group"]} data-copy>
+  <button type="button" class:list={[buttonVariants({ variant: "secondary", size: "sm" }), "group"]} data-copy>
     <ClipboardCheck class="shrink-0 size-4 group-data-copied:hidden" />
     <CircleCheck class="shrink-0 size-4 hidden group-data-copied:block" />
     <span aria-live="polite">Copy to Notes</span>

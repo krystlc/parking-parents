@@ -8,15 +8,15 @@ const items = [
   { label: "Parks", href: "/parks/" },
   { label: "the Kit", href: "/kit/" },
 ];
-const link = "text-muted hover:text-default transition-colors aria-[current=page]:text-primary focus-visible:outline-primary";
+const link = "hover:text-on-surface transition-colors aria-[current=page]:text-primary";
 ---
 
-<footer class:list={[container, "py-24 text-muted"]}>
+<footer class:list={[container, "py-24 text-on-surface-variant"]}>
   <NewsletterForm client:visible />
 
   <div class="mt-16 grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-32">
     <div class="mx-auto max-w-sm md:max-w-none">
-      <p class="mt-4 text-center md:text-left md:text-lg">
+      <p class="mt-4 text-center md:text-left md:text-body-lg">
         Everything you need for a stress-free outing, from newborn essentials to toddler <i>emergency</i> kits.
       </p>
 
@@ -49,11 +49,11 @@ const link = "text-muted hover:text-default transition-colors aria-[current=page
     </div>
   </div>
 
-  <div class="mt-16 border-t border-muted pt-8">
-    <p class="text-center text-xs/relaxed">
+  <div class="mt-16 border-t pt-8">
+    <p class="text-center text-label-sm">
       © ParkingParents.com 2022. All rights reserved.
       <br />
-      Made in Tampa, FL for <Heart class="inline text-rose-500 size-4 -my-1" /> everybody.
+      Made in Tampa, FL for <Heart class="inline text-primary size-4 -my-1" /> everybody.
     </p>
   </div>
 </footer>

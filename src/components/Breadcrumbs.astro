@@ -6,15 +6,15 @@ const items = breadcrumbs(Astro.url.pathname);
 ---
 
 <nav aria-label="Breadcrumb">
-  <ol class="flex items-center gap-1.5">
+  <ol class="flex flex-wrap items-center gap-1.5">
     {
       items.map(({ label, href }, index) => (
         <li class="flex items-center gap-1.5 min-w-0">
-          {index > 0 && <ChevronRight class="shrink-0 size-5 text-muted" />}
+          {index > 0 && <ChevronRight class="shrink-0 size-5 text-on-surface-variant" />}
           <a
             href={href}
             aria-current={index === items.length - 1 ? "page" : undefined}
-            class="truncate text-sm text-muted font-medium hover:text-default transition-colors aria-[current=page]:text-primary aria-[current=page]:font-semibold focus-visible:outline-primary"
+            class="truncate text-on-surface-variant hover:text-on-surface transition-colors aria-[current=page]:text-primary aria-[current=page]:font-bold"
           >
             {label}
           </a>
