@@ -18,7 +18,7 @@ const nearby = nearbyParks(Astro.props.park, await getParks());
     {
       nearby.map(({ park, distance }) => (
         <Card as="a" tone="tint" interactive href={pathOf(park)} class="block p-4 sm:p-6">
-          <div class="flex justify-between text-title-md">
+          <div class="flex flex-wrap justify-between gap-x-4 gap-y-1 text-title-md">
             {park.data.title}{" "}
             <div><span class={badgeVariants({ font: "mono" })}>{distance.toFixed(1)} km away</span></div>
           </div>

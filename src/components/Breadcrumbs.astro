@@ -6,7 +6,7 @@ const items = breadcrumbs(Astro.url.pathname);
 ---
 
 <nav aria-label="Breadcrumb">
-  <ol class="flex items-center gap-1.5">
+  <ol class="flex flex-wrap items-center gap-1.5">
     {
       items.map(({ label, href }, index) => (
         <li class="flex items-center gap-1.5 min-w-0">
