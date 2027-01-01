@@ -1,9 +1,18 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 
+const tones = {
+  paper: "bg-surface-container-lowest",
+  tint: "bg-surface-container-low",
+  green: "bg-tertiary-container text-on-tertiary-container",
+  blue: "bg-secondary-container text-on-secondary-container",
+  // The focus ring of dark mode is not visible on petal-frost
+  petal: "bg-petal-frost text-on-primary-container dark:bg-surface-container-high dark:text-on-surface",
+};
+
 interface Props extends HTMLAttributes<"a"> {
   as?: "div" | "article" | "a";
-  tone?: "paper" | "tint";
+  tone?: keyof typeof tones;
   /** The card moves up a little below the pointer. */
   interactive?: boolean;
 }
@@ -13,7 +22,7 @@ const { as: Element = "div", tone = "paper", interactive = false, class: classNa
 <Element
   class:list={[
     "rounded-lg overflow-hidden border border-outline-variant",
-    tone === "paper" ? "bg-surface-container-lowest" : "bg-surface-container-low",
+    tones[tone],
     interactive && "transition hover:shadow-md motion-safe:hover:-translate-y-0.5",
     className,
   ]}
