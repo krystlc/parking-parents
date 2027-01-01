@@ -13,8 +13,8 @@ One PR. Groups 1 to 5 are in sequence. No task deploys, or sends a request to Re
 - [x] 2.1 Add `rail` to `Base.astro`, and change the header, the footer and the container width. Verify: the present tests in `pages.test.ts`, `newsletter.test.ts` and `width.test.ts` pass without a change.
 - [x] 2.2 Write `ParkFilter.astro`, `ParkCard.astro` and `LinkTile.astro`, and use them in `index.astro` with the content of decision 1. Verify: the two search commands of "Real content only" have no result.
 - [x] 2.3 Add the `h1` of the blog and of the map page. Verify: the `h1` command in the spec.
-- [ ] 2.4 Write `tests/e2e/home.test.ts`. Verify: it passes, and fails with faults 1, 2 and 3.
-- [ ] 2.5 Make the home page pairs of decision 12 at 1440, 1024 and 390 pixels. Compare them with decision 1 and decision 10, and correct each difference that is not there.
+- [x] 2.4 Write `tests/e2e/home.test.ts`. Verify: it passes, and fails with faults 1, 2 and 3.
+- [x] 2.5 Make the home page pairs of decision 12 at 1440, 1024 and 390 pixels. Compare them with decision 1 and decision 10, and correct each difference that is not there.
 
 ## 3. Map page
 
