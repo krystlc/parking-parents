@@ -5,10 +5,10 @@ import sharp from "sharp";
 import { SHARE_IMAGE_SIZE } from "./share-image-size.ts";
 
 const read = (path: string) => readFile(join(process.cwd(), path));
-const font = (weight: 400 | 700) =>
-  read(`node_modules/@fontsource/geist/files/geist-latin-${weight}-normal.woff`);
+const font = (name: "lato" | "cormorant", weight: 400 | 600) =>
+  read(`node_modules/@fontsource/${name}/files/${name}-latin-${weight}-normal.woff`);
 
-const [regular, bold, logo] = await Promise.all([font(400), font(700), read("public/logo.png")]);
+const [lato, cormorant, logo] = await Promise.all([font("lato", 400), font("cormorant", 600), read("public/logo.png")]);
 const logoUrl = `data:image/png;base64,${logo.toString("base64")}`;
 
 /** A PNG with the logo, the title and the description. */
@@ -25,11 +25,11 @@ export async function renderShareImage({ title, description }: { title: string; 
         alignItems: "center",
         justifyContent: "center",
         textAlign: "center",
-        fontFamily: "Geist",
-        color: "#0f172b",
-        backgroundColor: "white",
+        fontFamily: "Lato",
+        color: "#22191b",
+        backgroundColor: "#fff8f8",
         backgroundImage:
-          "radial-gradient(circle at 100% 100%, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0)), radial-gradient(circle at 0% 0%, rgba(34, 197, 94, 0.1), rgba(34, 197, 94, 0))",
+          "radial-gradient(circle at 100% 100%, rgba(226, 115, 150, 0.15), rgba(226, 115, 150, 0)), radial-gradient(circle at 0% 0%, rgba(226, 115, 150, 0.1), rgba(226, 115, 150, 0))",
       }}
     >
       <img src={logoUrl} width={96} height={96} />
@@ -38,7 +38,8 @@ export async function renderShareImage({ title, description }: { title: string; 
           marginTop: 28,
           maxWidth: 1000,
           fontSize: title.length > 50 ? 60 : 72,
-          fontWeight: 700,
+          fontFamily: "Cormorant",
+          fontWeight: 600,
           lineHeight: 1.2,
           textWrap: "balance",
         }}
@@ -50,8 +51,8 @@ export async function renderShareImage({ title, description }: { title: string; 
     {
       ...SHARE_IMAGE_SIZE,
       fonts: [
-        { name: "Geist", data: regular, weight: 400 },
-        { name: "Geist", data: bold, weight: 700 },
+        { name: "Lato", data: lato, weight: 400 },
+        { name: "Cormorant", data: cormorant, weight: 600 },
       ],
     },
   );
