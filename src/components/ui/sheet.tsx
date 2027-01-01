@@ -15,7 +15,7 @@ const sheet =
   "inset-x-0 bottom-0 max-h-[max(50dvh,calc(100dvh-7rem))] bg-surface rounded-t-xl [--sheet-from:0_100%] sm:inset-y-0 sm:max-h-full sm:w-full";
 
 const sheetVariants = cva(
-  "fixed z-50 overflow-y-auto divide-y text-on-surface outline-none motion-safe:data-[state=open]:animate-sheet-in motion-safe:data-[state=closed]:animate-sheet-out",
+  "fixed z-50 overflow-y-auto divide-y text-on-surface -outline-offset-2 motion-safe:data-[state=open]:animate-sheet-in motion-safe:data-[state=closed]:animate-sheet-out",
   {
     variants: {
       side: {

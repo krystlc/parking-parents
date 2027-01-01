@@ -388,6 +388,9 @@ test.describe("pins", () => {
     await expect.poll(async () => (await sources())[HIGHLAND]).not.toBe(before[HIGHLAND]);
     const { [HIGHLAND]: _selected, ...others } = await sources();
     for (const [name, src] of Object.entries(others)) expect(src, name).toBe(before[name]);
+    // The ring is only for the keyboard
+    await expect(previewOf(page, HIGHLAND)).toBeFocused();
+    await expect(previewOf(page, HIGHLAND)).toHaveCSS("outline-style", "none");
     await page.keyboard.press("Escape");
     await expect.poll(sources).toEqual(before);
   });
@@ -400,6 +403,8 @@ test.describe("pins", () => {
       // The key must not also press the close button, which gets the focus
       await page.waitForTimeout(300);
       await expect(previewOf(page, HIGHLAND)).toBeFocused();
+      await expect(previewOf(page, HIGHLAND)).toHaveCSS("outline-color", "rgb(157, 60, 94)");
+      await expect(previewOf(page, HIGHLAND)).toHaveCSS("outline-style", "solid");
       await page.keyboard.press("Escape");
       await expect(pin(page, HIGHLAND)).toBeFocused();
     });
