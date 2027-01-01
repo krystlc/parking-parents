@@ -40,12 +40,11 @@ export default function FilterPanel({ filters, onChange }: Props) {
             <SheetCloseIcon />
           </div>
           <div className="relative">
-            <Search className="absolute inset-y-0 start-2.5 my-auto size-5 text-on-surface-variant" />
+            <Search className="absolute inset-y-0 start-3 my-auto size-5 text-on-surface-variant" />
             <Input
               type="text"
               aria-label="Search"
               placeholder="Search by park name or neighborhood..."
-              space="start"
               value={filters.q}
               onChange={(event) => onChange({ ...filters, q: event.target.value })}
             />
