@@ -65,7 +65,13 @@ function Details({ park, map }: { park: MapPark; map: Props["map"] }) {
     const observer = new ResizeObserver(keepPin);
     observer.observe(panel);
     observer.observe(leaflet.getContainer());
-    return () => observer.disconnect();
+    // Without an animation, so that the pin with the focus is never off the page
+    const afterZoom = () => panToPin(leaflet, [...park.coordinates], panel, false);
+    leaflet.on("zoomend", afterZoom);
+    return () => {
+      observer.disconnect();
+      leaflet.off("zoomend", afterZoom);
+    };
   }, [park, map]);
 
   return (

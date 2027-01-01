@@ -11,7 +11,7 @@ const MIN_PANEL_HEIGHT = 96;
  * A panel at the bottom that leaves no space for the pin becomes lower, and its content scrolls.
  * `offset…` gives the last position of the panel. Its box moves during the animation.
  */
-export function panToPin(map: LeafletMap, position: LatLngExpression, panel: HTMLElement) {
+export function panToPin(map: LeafletMap, position: LatLngExpression, panel: HTMLElement, animate = true) {
   // Leaflet sees only a change of the window, and large text also changes the size of the map
   map.invalidateSize({ animate: false });
   const container = map.getContainer();
@@ -47,6 +47,6 @@ export function panToPin(map: LeafletMap, position: LatLngExpression, panel: HTM
   map.panInside(position, {
     paddingTopLeft: [left, top],
     paddingBottomRight: [right, bottom],
-    ...(matchMedia("(prefers-reduced-motion: reduce)").matches && { animate: false }),
+    ...((!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) && { animate: false }),
   });
 }

@@ -647,6 +647,38 @@ test.describe("window that becomes smaller or larger than 1024 pixels", () => {
   });
 });
 
+for (const [width, height] of [
+  [1024, 768],
+  [1280, 800],
+] as const) {
+  test(`keeps the selected pin in the free part of the map after a zoom at ${width} x ${height} pixels`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/parks/");
+    await expect(parkMarkers(page).first()).toBeVisible();
+    const names = await parkMarkers(page).evaluateAll((all) => all.map((image) => (image as HTMLImageElement).alt));
+    expect(names.length).toBeGreaterThan(1);
+    for (const title of names) {
+      await page.goto("/parks/");
+      await pin(page, title).press("Enter");
+      await expect(previewOf(page, title)).toBeVisible();
+      for (const button of ["Zoom in", "Zoom in", "Zoom out"]) {
+        await page.getByRole("button", { name: button }).click();
+        await page.waitForTimeout(400); // The animation of the zoom
+        await expect(pin(page, title)).toBeVisible();
+        const box = await boxOf(pin(page, title));
+        const map = await boxOf(page.locator(".leaflet-container"));
+        expect(overlap(box, await boxOf(previewOf(page, title))), `${title}: ${button}`).toBe(false);
+        expect(box.x).toBeGreaterThanOrEqual(map.x);
+        expect(box.y).toBeGreaterThanOrEqual(map.y);
+        expect(box.x + box.width).toBeLessThanOrEqual(map.x + map.width);
+        expect(box.y + box.height).toBeLessThanOrEqual(map.y + map.height);
+      }
+      await previewOf(page, title).press("Escape");
+      await expect(pin(page, title)).toBeFocused();
+    }
+  });
+}
+
 test("gives the focus to the map after a click on a cluster", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/parks/");
