@@ -1,7 +1,7 @@
 import { Accessibility, Search, ShieldCheck, X } from "lucide-react";
-import { button } from "../../lib/classes.ts";
 import { DEFAULT_FILTERS, type ParkFilters } from "../../lib/filters.ts";
 import type { TerrainType } from "../../lib/terrain.ts";
+import { buttonVariants } from "../ui/button.tsx";
 import Panel from "./Panel.tsx";
 
 const SURFACES: { label: string; value: TerrainType }[] = [
@@ -15,9 +15,9 @@ const FLAGS = [
   { label: "Shaded Play Area", name: "s" },
 ] as const;
 
-const option = "flex items-center gap-2 text-sm font-medium";
+const option = "flex items-center gap-2";
 const control = "size-4 accent-primary";
-const heading = "font-semibold flex items-center gap-2";
+const heading = "text-headline-sm flex items-center gap-2";
 
 interface Props {
   open: boolean;
@@ -31,20 +31,20 @@ export default function FilterPanel({ open, onClose, filters, onChange }: Props)
     <Panel open={open} onClose={onClose} side="left" labelledBy="filter-title">
       <div className="p-4 sm:px-6 flex flex-col gap-4">
         <div className="flex justify-between items-center">
-          <h2 id="filter-title" className="text-2xl font-bold">
+          <h2 id="filter-title" className="text-headline-sm">
             Find Your Perfect Park
           </h2>
-          <button type="button" aria-label="Close" className={button("plain", "icon")} onClick={onClose}>
+          <button type="button" aria-label="Close" className={buttonVariants({ variant: "ghost", size: "icon" })} onClick={onClose}>
             <X className="shrink-0 size-5" />
           </button>
         </div>
         <div className="relative">
-          <Search className="absolute inset-y-0 start-2.5 my-auto size-5 text-dimmed" />
+          <Search className="absolute inset-y-0 start-2.5 my-auto size-5 text-on-surface-variant" />
           <input
             type="text"
             aria-label="Search"
             placeholder="Search by park name or neighborhood..."
-            className="w-full rounded-md ps-9 pe-2.5 py-1.5 text-sm text-highlighted placeholder:text-dimmed bg-default ring ring-inset ring-accented focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full rounded-full border border-outline bg-surface-container-lowest ps-10 pe-4 py-2 placeholder:text-on-surface-variant"
             value={filters.q}
             onChange={(event) => onChange({ ...filters, q: event.target.value })}
           />
@@ -74,7 +74,7 @@ export default function FilterPanel({ open, onClose, filters, onChange }: Props)
             <Accessibility className="size-[1em]" /> Terrain & Access
           </h3>
           <fieldset className="space-y-1">
-            <legend className="mb-1 text-sm font-medium">Surface Type</legend>
+            <legend className="mb-1 font-bold">Surface Type</legend>
             {SURFACES.map(({ label, value }) => (
               <label key={value} className={option}>
                 <input
@@ -91,11 +91,11 @@ export default function FilterPanel({ open, onClose, filters, onChange }: Props)
         </div>
       </div>
 
-      <div className="p-4 sm:px-6 flex justify-between items-center border-b border-default">
-        <button type="button" className={button("softSecondary")} onClick={() => onChange(DEFAULT_FILTERS)}>
+      <div className="p-4 sm:px-6 flex justify-between items-center border-b">
+        <button type="button" className={buttonVariants({ variant: "secondary" })} onClick={() => onChange(DEFAULT_FILTERS)}>
           Clear All Filters
         </button>
-        <button type="button" className={button()} onClick={onClose}>
+        <button type="button" className={buttonVariants()} onClick={onClose}>
           Apply
         </button>
       </div>

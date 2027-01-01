@@ -11,9 +11,9 @@ One PR. Groups 1 to 4 are in sequence. No task deploys, or sends a request to Re
 
 ## 2. Static parts
 
-- [ ] 2.1 Write `ui/button.tsx`, `ui/badge.ts` and `ui/Card.astro`. Keep only `container` in `src/lib/classes.ts`. Verify: `pnpm check` passes.
-- [ ] 2.2 Use them in the Astro components, layouts and pages, with the name table in decision 4. Keep the elements and the text. Verify: the palette search in the spec has no result.
-- [ ] 2.3 Change the colors and fonts of the share images. Verify: `pnpm build && pnpm check:baseline` passes, and the text of `dist/og/kit.png` is inside the image.
+- [x] 2.1 Write `ui/button.tsx`, `ui/badge.ts` and `ui/Card.astro`. Keep only `container` in `src/lib/classes.ts`. Verify: `pnpm check` passes.
+- [x] 2.2 Use them in the Astro components, layouts and pages, with the name table in decision 4. Keep the elements and the text. Verify: the palette search in the spec has no result.
+- [x] 2.3 Change the colors and fonts of the share images. Verify: `pnpm build && pnpm check:baseline` passes, and the text of `dist/og/kit.png` is inside the image.
 
 ## 3. Islands
 

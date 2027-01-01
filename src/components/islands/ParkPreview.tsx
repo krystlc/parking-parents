@@ -1,6 +1,7 @@
 import { ArrowRight, X } from "lucide-react";
-import { badge, button } from "../../lib/classes.ts";
 import type { MapPark } from "../../lib/filters.ts";
+import { badgeVariants } from "../ui/badge.ts";
+import { buttonVariants } from "../ui/button.tsx";
 import Panel from "./Panel.tsx";
 
 interface Props {
@@ -17,29 +18,29 @@ export default function ParkPreview({ open, onClose, park }: Props) {
         <div className="px-4 pt-9 pb-4 space-y-4">
           <div className="flex justify-between items-start">
             <div>
-              <h2 id="preview-title" className="text-xl font-bold">
+              <h2 id="preview-title" className="text-headline-sm">
                 {park.title}
               </h2>
-              <p className="text-sm">{park.street}</p>
+              <p>{park.street}</p>
             </div>
-            <button type="button" aria-label="Close" className={button("plain", "icon")} onClick={onClose}>
+            <button type="button" aria-label="Close" className={buttonVariants({ variant: "ghost", size: "icon" })} onClick={onClose}>
               <X className="shrink-0 size-5" />
             </button>
           </div>
 
           <div className="flex gap-2">
-            {park.fenced && <span className={badge("plain")}>Fenced</span>}
-            {park.shade && <span className={badge("plain")}>Shaded</span>}
+            {park.fenced && <span className={badgeVariants({ variant: "outline" })}>Fenced</span>}
+            {park.shade && <span className={badgeVariants({ variant: "outline" })}>Shaded</span>}
             {park.terrain.map((terrain) => (
-              <span key={terrain} className={`${badge("soft")} capitalize`}>
+              <span key={terrain} className={`${badgeVariants({ variant: "secondary" })} capitalize`}>
                 {terrain}
               </span>
             ))}
           </div>
 
-          <p className="text-sm line-clamp-2">{park.description}</p>
+          <p className="line-clamp-2">{park.description}</p>
 
-          <a href={`/parks/${park.slug}/`} className={`${button("solid", "lg")} w-full justify-between`}>
+          <a href={`/parks/${park.slug}/`} className={`${buttonVariants()} w-full justify-between`}>
             View Full Details & Updates <ArrowRight className="shrink-0 size-5" />
           </a>
         </div>

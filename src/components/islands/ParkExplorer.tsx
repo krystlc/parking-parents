@@ -1,7 +1,7 @@
 import { ListFilterPlus } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
-import { button } from "../../lib/classes.ts";
 import { filterQuery, matchesFilters, parseFilters, type MapPark, type ParkFilters } from "../../lib/filters.ts";
+import { buttonVariants } from "../ui/button.tsx";
 import FilterPanel from "./FilterPanel.tsx";
 import ParkMap from "./ParkMap.tsx";
 import ParkPreview from "./ParkPreview.tsx";
@@ -29,7 +29,7 @@ export default function ParkExplorer({ parks }: { parks: MapPark[] }) {
     <div className="relative h-full">
       <button
         type="button"
-        className={`${button("outline", "xl")} absolute top-2 right-2 z-1001`}
+        className={`${buttonVariants({ variant: "outline" })} absolute top-2 right-2 z-1001`}
         onClick={() => setFilterOpen(true)}
       >
         <ListFilterPlus className="shrink-0 size-6 text-secondary" />

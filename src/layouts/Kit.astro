@@ -1,7 +1,8 @@
 ---
 import type { MarkdownLayoutProps } from "astro";
 import TableOfContents from "../components/TableOfContents.astro";
-import { card, container, subtleCard } from "../lib/classes.ts";
+import Card from "../components/ui/Card.astro";
+import { container } from "../lib/classes.ts";
 import Base from "./Base.astro";
 
 type Props = MarkdownLayoutProps<{ title: string; description: string }>;
@@ -11,13 +12,13 @@ const { frontmatter, headings } = Astro.props;
 
 <Base title={frontmatter.title} description={frontmatter.description} shareImage>
   <main class:list={[container, "grid grid-cols-1 md:grid-cols-12 gap-12 py-12"]}>
-    <article class:list={[subtleCard, "prose md:col-span-8"]}>
+    <Card as="article" tone="tint" class="prose md:col-span-8">
       <div class="p-4 sm:p-6"><slot /></div>
-    </article>
+    </Card>
     <aside class="hidden md:block md:col-span-4">
-      <div class:list={[card, "sticky top-0 p-4 sm:p-6"]}>
+      <Card class="sticky top-0 p-4 sm:p-6">
         <TableOfContents headings={headings.filter(({ depth }) => depth === 2)} />
-      </div>
+      </Card>
     </aside>
   </main>
 </Base>

@@ -1,11 +1,11 @@
 import { Sparkles } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
-import { button } from "../../lib/classes.ts";
+import { buttonVariants } from "../ui/button.tsx";
 
 const FAILURE = "Could not sign you up at this time.";
 
 const INPUT =
-  "w-full rounded-full border-0 appearance-none px-3 py-2 text-base text-highlighted bg-default placeholder:text-dimmed ring ring-inset ring-accented transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary";
+  "w-full rounded-full border border-outline bg-surface-container-lowest px-4 py-2 placeholder:text-on-surface-variant";
 
 /** Sends the address. Returns the message of the failure, or nothing after a success. */
 async function signUp(email: string): Promise<string | undefined> {
@@ -48,9 +48,9 @@ export default function NewsletterForm() {
       {/* Always on the page, so that a screen reader reads the text when it appears */}
       <div role="status">
         {status === "done" && (
-          <div className="text-center p-6 rounded-2xl border-2 animate-pulse">
+          <div className="text-center p-6 rounded-lg bg-tertiary-container text-on-tertiary-container">
             <Sparkles className="inline-block shrink-0 size-8 mb-2" />
-            <strong className="block text-xl font-bold">You're in the club!</strong>
+            <strong className="block text-title-lg">You're in the club!</strong>
             <p className="mt-1">Check your inbox for the latest field reports soon.</p>
           </div>
         )}
@@ -58,7 +58,7 @@ export default function NewsletterForm() {
 
       {status !== "done" && (
         <>
-          <strong className="block text-center text-xl font-bold md:text-3xl">
+          <strong className="block text-center text-title-lg text-on-surface">
             Want us to email you with the latest field reports?
           </strong>
           <form className="mt-6" onSubmit={send}>
@@ -80,13 +80,13 @@ export default function NewsletterForm() {
               <button
                 type="submit"
                 disabled={status === "pending"}
-                className={`${button("solid", "xl")} absolute end-1 top-1/2 -translate-y-1/2 rounded-full!`}
+                className={`${buttonVariants()} absolute end-1 top-1/2 -translate-y-1/2`}
               >
                 Subscribe
               </button>
             </div>
             {error && (
-              <p role="alert" className="mt-2 text-center text-sm text-red-500 font-medium">
+              <p role="alert" className="mt-2 text-center text-error font-bold">
                 {error}
               </p>
             )}
