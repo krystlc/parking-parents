@@ -1,11 +1,9 @@
 import { Sparkles } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
-import { buttonVariants } from "../ui/button.tsx";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Button } from "../ui/button.tsx";
+import { Input } from "../ui/input.tsx";
 
 const FAILURE = "Could not sign you up at this time.";
-
-const INPUT =
-  "w-full rounded-full border border-outline bg-surface-container-lowest px-4 py-2 placeholder:text-on-surface-variant";
 
 /** Sends the address. Returns the message of the failure, or nothing after a success. */
 async function signUp(email: string): Promise<string | undefined> {
@@ -30,6 +28,12 @@ export default function NewsletterForm() {
   // The state changes only at the next render. This value changes immediately, and stops a fast second send.
   const sending = useRef(false);
   const input = useRef<HTMLInputElement>(null);
+  const success = useRef<HTMLDivElement>(null);
+
+  // The form with the focus is no longer on the page
+  useEffect(() => {
+    if (status === "done") success.current?.focus();
+  }, [status]);
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -48,7 +52,11 @@ export default function NewsletterForm() {
       {/* Always on the page, so that a screen reader reads the text when it appears */}
       <div role="status">
         {status === "done" && (
-          <div className="text-center p-6 rounded-lg bg-tertiary-container text-on-tertiary-container">
+          <div
+            ref={success}
+            tabIndex={-1}
+            className="text-center p-6 rounded-lg bg-tertiary-container text-on-tertiary-container motion-safe:animate-fade-in"
+          >
             <Sparkles className="inline-block shrink-0 size-8 mb-2" />
             <strong className="block text-title-lg">You're in the club!</strong>
             <p className="mt-1">Check your inbox for the latest field reports soon.</p>
@@ -67,7 +75,7 @@ export default function NewsletterForm() {
                 Email
               </label>
               {/* No `name`: a form that is sent before the script starts would put the address in the URL */}
-              <input
+              <Input
                 ref={input}
                 id="email"
                 type="email"
@@ -75,15 +83,15 @@ export default function NewsletterForm() {
                 readOnly={status === "pending"}
                 autoComplete="email"
                 placeholder="john@doe.com"
-                className={INPUT}
+                space="end"
               />
-              <button
+              <Button
                 type="submit"
                 disabled={status === "pending"}
-                className={`${buttonVariants()} absolute end-1 top-1/2 -translate-y-1/2`}
+                className="absolute end-1 top-1/2 -translate-y-1/2"
               >
                 Subscribe
-              </button>
+              </Button>
             </div>
             {error && (
               <p role="alert" className="mt-2 text-center text-error font-bold">
