@@ -1,0 +1,22 @@
+---
+import type { ComponentProps } from "astro/types";
+import Card from "./ui/Card.astro";
+
+interface Props {
+  href: string;
+  title: string;
+  tone: ComponentProps<typeof Card>["tone"];
+  /** The text at the bottom. */
+  action: string;
+}
+const { href, title, tone, action } = Astro.props;
+---
+
+{/* The slot is the small text above the title */}
+<Card as="a" interactive {href} {tone} class="flex flex-col justify-between gap-4 p-4 xl:p-6">
+  <div>
+    <p class="font-mono text-mono-sm uppercase"><slot /></p>
+    <h3 class="mt-1 text-headline-sm text-on-surface">{title}</h3>
+  </div>
+  <p class="text-label-sm">{action} <span aria-hidden="true">→</span></p>
+</Card>

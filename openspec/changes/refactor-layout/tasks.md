@@ -4,15 +4,15 @@ One PR. Groups 1 to 5 are in sequence. No task deploys, or sends a request to Re
 
 ## 1. Parts
 
-- [ ] 1.1 Make the mockup pictures of `design.md`, decision 12, step 1, outside the repository. Verify: the pictures have the styles and fonts, or the report names the blocked hosts.
-- [ ] 1.2 Add the tones to `Card.astro` and write `ui/option.ts`. Verify: `pnpm check` passes.
-- [ ] 1.3 Change the newsletter form to two rows and remove the `end` variant of `Input`. Verify: the present newsletter tests pass without a change.
+- [x] 1.1 Make the mockup pictures of `design.md`, decision 12, step 1, outside the repository. Verify: the pictures have the styles and fonts, or the report names the blocked hosts.
+- [x] 1.2 Add the tones to `Card.astro` and write `ui/option.ts`. Verify: `pnpm check` passes.
+- [x] 1.3 Change the newsletter form to two rows and remove the `end` variant of `Input`. Verify: the present newsletter tests pass without a change.
 
 ## 2. Page structure and home page
 
-- [ ] 2.1 Add `rail` to `Base.astro`, and change the header, the footer and the container width. Verify: the present tests in `pages.test.ts`, `newsletter.test.ts` and `width.test.ts` pass without a change.
-- [ ] 2.2 Write `ParkFilter.astro`, `ParkCard.astro` and `LinkTile.astro`, and use them in `index.astro` with the content of decision 1. Verify: the two search commands of "Real content only" have no result.
-- [ ] 2.3 Add the `h1` of the blog and of the map page. Verify: the `h1` command in the spec.
+- [x] 2.1 Add `rail` to `Base.astro`, and change the header, the footer and the container width. Verify: the present tests in `pages.test.ts`, `newsletter.test.ts` and `width.test.ts` pass without a change.
+- [x] 2.2 Write `ParkFilter.astro`, `ParkCard.astro` and `LinkTile.astro`, and use them in `index.astro` with the content of decision 1. Verify: the two search commands of "Real content only" have no result.
+- [x] 2.3 Add the `h1` of the blog and of the map page. Verify: the `h1` command in the spec.
 - [ ] 2.4 Write `tests/e2e/home.test.ts`. Verify: it passes, and fails with faults 1, 2 and 3.
 - [ ] 2.5 Make the home page pairs of decision 12 at 1440, 1024 and 390 pixels. Compare them with decision 1 and decision 10, and correct each difference that is not there.
 

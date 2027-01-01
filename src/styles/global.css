@@ -8,7 +8,7 @@
 /* The color roles of the design guide. A new theme changes only this file. */
 :root {
   color-scheme: light;
-  --ui-container: 80rem;
+  --ui-container: 82.5rem;
   --primary: #9d3c5e;
   --on-primary: #ffffff;
   --primary-container: #e27396;

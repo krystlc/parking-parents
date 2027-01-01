@@ -1,0 +1,94 @@
+---
+import { Fence, Sun, Toilet, TrainTrack, TreeDeciduous } from "@lucide/astro";
+import type { CollectionEntry } from "astro:content";
+import { pathOf } from "../lib/content.ts";
+import ReportAge from "./ReportAge.astro";
+import { badgeVariants } from "./ui/badge.ts";
+import Card from "./ui/Card.astro";
+
+interface Props {
+  park: CollectionEntry<"parks">;
+  /** The reports of the park, newest first. */
+  reports: CollectionEntry<"reports">[];
+  /** The large card with the newest report, in place of the card in the grid. */
+  featured?: boolean;
+}
+const { park, reports, featured = false } = Astro.props;
+const { title, description, address, fenced, shade, restrooms, terrain, parking } = park.data;
+const latest = reports[0];
+const Title = featured ? "h2" : "h3";
+// The home filter reads these values
+const filterData = !featured && {
+  "data-city": address.city,
+  "data-fenced": fenced || undefined,
+  "data-shade": shade || undefined,
+  "data-restrooms": restrooms || undefined,
+};
+---
+
+<Card as="article" interactive class="relative flex flex-col" {...filterData}>
+  <div class:list={["flex flex-1 flex-col gap-2", featured ? "p-6" : "p-4"]}>
+    <div class="flex flex-wrap items-center justify-between gap-2 min-h-6 font-mono text-mono-sm uppercase">
+      {
+        featured && latest ? (
+          <>
+            <span class={badgeVariants({ variant: "accent", font: "mono" })}>Newest field report</span>
+            <span class="text-on-surface-variant">
+              <ReportAge date={latest.data.date} />
+            </span>
+          </>
+        ) : (
+          <>
+            <span class="text-primary">{address.city}</span>
+            {parking === "free" && <span class={badgeVariants({ variant: "tertiary", font: "mono" })}>Free parking</span>}
+          </>
+        )
+      }
+    </div>
+    <Title class="text-headline-sm">
+      {/* The link covers the card */}
+      <a href={pathOf(park)} class="after:absolute after:inset-0">{title}</a>
+    </Title>
+    <p class="text-on-surface-variant">{description}</p>
+    <div class="mt-auto flex flex-wrap gap-1 pt-1">
+      {
+        featured ? (
+          latest?.data.vibe.map((label) => <span class={badgeVariants({ variant: "tertiary" })}>{label}</span>)
+        ) : (
+          <>
+            {fenced && (
+              <span class={badgeVariants({ variant: "tertiary" })}>
+                <Fence class="shrink-0 size-4" /> Fenced
+              </span>
+            )}
+            {shade ? (
+              <span class={badgeVariants({ variant: "tertiary" })}>
+                <TreeDeciduous class="shrink-0 size-4" /> Shaded
+              </span>
+            ) : (
+              <span class={badgeVariants({ variant: "accent" })}>
+                <Sun class="shrink-0 size-4" /> No shade
+              </span>
+            )}
+            {restrooms && (
+              <span class={badgeVariants({ variant: "secondary" })}>
+                <Toilet class="shrink-0 size-4" /> Restrooms
+              </span>
+            )}
+            {terrain.map((surface) => (
+              <span class:list={[badgeVariants({ variant: "outline" }), "capitalize"]}>
+                <TrainTrack class="shrink-0 size-4" /> {surface}
+              </span>
+            ))}
+          </>
+        )
+      }
+    </div>
+  </div>
+  <div class:list={["flex flex-wrap items-center justify-between gap-2 border-t py-2", featured ? "px-6" : "px-4"]}>
+    <span class="font-mono text-mono-sm uppercase text-on-surface-variant">
+      {reports.length === 0 ? "No field reports yet" : `${reports.length} field ${reports.length === 1 ? "report" : "reports"}`}
+    </span>
+    <span aria-hidden="true" class="text-label-sm text-primary">View park →</span>
+  </div>
+</Card>

@@ -1,0 +1,71 @@
+---
+import { Check, Fence, TreeDeciduous, Toilet } from "@lucide/astro";
+import { optionVariants } from "./ui/option.ts";
+
+interface Props {
+  cities: string[];
+  /** The number of parks. */
+  total: number;
+}
+const { cities, total } = Astro.props;
+
+const mustHaves = [
+  { label: "Fully Fenced-In", name: "fenced", Icon: Fence },
+  { label: "Shaded Play Area", name: "shade", Icon: TreeDeciduous },
+  { label: "Restrooms", name: "restrooms", Icon: Toilet },
+];
+const legend = "mb-2 font-mono text-mono-sm uppercase text-primary";
+---
+
+{/* The filter needs JavaScript. Without it, all cards are visible. */}
+<div class="space-y-4 noscript:hidden" data-park-filter>
+  <fieldset>
+    <legend class={legend}>City</legend>
+    {/* A city with large text gets a full row */}
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-1">
+      {
+        ["", ...cities].map((city) => (
+          <label class={optionVariants({ variant: "tab" })}>
+            <input type="radio" name="city" value={city} checked={!city} class="sr-only" />
+            {city || "All"}
+            <Check class="hidden size-4 shrink-0 group-has-checked:block" />
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend class={legend}>Must-haves</legend>
+    <div class="flex flex-wrap gap-1">
+      {
+        mustHaves.map(({ label, name, Icon }) => (
+          <label class={optionVariants({ variant: "chip" })}>
+            <input type="checkbox" value={name} class="sr-only" />
+            <Icon class="size-4 shrink-0 group-has-checked:hidden" />
+            <Check class="hidden size-4 shrink-0 group-has-checked:block" />
+            {label}
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+  <p role="status" class="font-mono text-mono-sm text-on-surface-variant">{total} of {total} parks</p>
+</div>
+
+<script>
+  const filter = document.querySelector<HTMLElement>("[data-park-filter]")!;
+  const cards = [...document.querySelectorAll<HTMLElement>("[data-city]")];
+
+  const update = () => {
+    const [city, ...mustHaves] = [...filter.querySelectorAll<HTMLInputElement>(":checked")].map(({ value }) => value);
+    for (const card of cards) {
+      card.hidden = !((!city || card.dataset.city === city) && mustHaves.every((name) => name in card.dataset));
+    }
+    const visible = cards.filter((card) => !card.hidden).length;
+    filter.querySelector("[role=status]")!.textContent = `${visible} of ${cards.length} parks`;
+  };
+
+  filter.addEventListener("change", update);
+  // A browser can restore the inputs after a reload
+  update();
+</script>

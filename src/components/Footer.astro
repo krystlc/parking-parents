@@ -1,7 +1,13 @@
 ---
 import { Heart } from "@lucide/astro";
-import { container } from "../lib/classes.ts";
+import { container, railPart } from "../lib/classes.ts";
 import NewsletterForm from "./islands/NewsletterForm.tsx";
+import Card from "./ui/Card.astro";
+
+interface Props {
+  rail: boolean;
+}
+const { rail } = Astro.props;
 
 const items = [
   { label: "Blog", href: "/blog/" },
@@ -11,17 +17,23 @@ const items = [
 const link = "hover:text-on-surface transition-colors aria-[current=page]:text-primary";
 ---
 
-<footer class:list={[container, "py-24 text-on-surface-variant"]}>
-  <NewsletterForm client:visible />
+<footer
+  class:list={[
+    "text-on-surface-variant",
+    rail ? [railPart, "flex flex-col gap-8 py-6 max-lg:border-t lg:justify-between"] : [container, "py-12"],
+  ]}
+>
+  <Card tone="petal" class:list={[rail ? "p-4" : "p-6 sm:p-8"]}>
+    <NewsletterForm client:visible />
+  </Card>
 
-  <div class="mt-16 grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-32">
-    <div class="mx-auto max-w-sm md:max-w-none">
-      <p class="mt-4 text-center md:text-left md:text-body-lg">
-        Everything you need for a stress-free outing, from newborn essentials to toddler <i>emergency</i> kits.
-      </p>
-
-      <div class="mt-6 flex justify-center gap-4 md:justify-start">
-        <a class={link} href="https://github.com/krystlc/parking-parents" target="_blank" rel="noreferrer">
+  <div class:list={[!rail && "mt-12"]}>
+    <div class:list={["grid grid-cols-1 gap-6", !rail && "md:grid-cols-2 md:gap-32"]}>
+      <div>
+        <p class:list={[!rail && "md:text-body-lg"]}>
+          Everything you need for a stress-free outing, from newborn essentials to toddler <i>emergency</i> kits.
+        </p>
+        <a class:list={[link, "mt-4 inline-block"]} href="https://github.com/krystlc/parking-parents" target="_blank" rel="noreferrer">
           <span class="sr-only">GitHub</span>
           <svg class="size-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -32,10 +44,8 @@ const link = "hover:text-on-surface transition-colors aria-[current=page]:text-p
           </svg>
         </a>
       </div>
-    </div>
 
-    <div class="grid grid-cols-1 gap-8 text-center md:grid-cols-3 md:text-left">
-      <ul class="mt-6 space-y-1">
+      <ul class:list={["flex flex-wrap gap-x-6 gap-y-1", !rail && "md:flex-col"]}>
         {
           items.map(({ label, href }) => (
             <li>
@@ -47,10 +57,8 @@ const link = "hover:text-on-surface transition-colors aria-[current=page]:text-p
         }
       </ul>
     </div>
-  </div>
 
-  <div class="mt-16 border-t pt-8">
-    <p class="text-center text-label-sm">
+    <p class:list={["border-t pt-6 text-label-sm", rail ? "mt-6" : "mt-12 text-center"]}>
       © ParkingParents.com 2022. All rights reserved.
       <br />
       Made in Tampa, FL for <Heart class="inline text-primary size-4 -my-1" /> everybody.

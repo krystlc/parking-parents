@@ -1,33 +1,58 @@
 ---
-import { Backpack, CircleLetterP, Map, Trees } from "@lucide/astro";
+import { container, railPart } from "../lib/classes.ts";
 
-const home = { label: "Home", href: "/", Icon: CircleLetterP, iconOnly: true };
+interface Props {
+  rail: boolean;
+  /** On a phone, only the logo is visible, so that the header has one row. */
+  compact: boolean;
+}
+const { rail, compact } = Astro.props;
+const { pathname } = Astro.url;
+const current = (href: string) => (href === pathname ? "page" : undefined);
+
 const pages = [
-  { label: "Blog", href: "/blog/", Icon: Trees, iconOnly: false },
-  { label: "Parks", href: "/parks/", Icon: Map, iconOnly: false },
-  { label: "the Kit", href: "/kit/", Icon: Backpack, iconOnly: false },
+  { label: "Blog", href: "/blog/" },
+  { label: "Parks", href: "/parks/" },
+  { label: "the Kit", href: "/kit/" },
 ];
 ---
 
-<header class="w-full max-w-(--ui-container) mx-auto sm:px-6 lg:px-8 p-2 border-b">
-  <nav aria-label="Main" class="flex gap-1.5 items-center justify-between">
-    {
-      [[home], pages].map((group) => (
-        <ul class="flex items-center">
-          {group.map(({ label, href, Icon, iconOnly }) => (
-            <li class="py-2">
+<header class:list={["border-b", rail ? [railPart, "lg:border-b-0 lg:pt-6"] : "bg-surface-container-low"]}>
+  <div
+    class:list={[
+      "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2",
+      rail ? "lg:flex-col lg:items-stretch lg:gap-y-3 lg:border-b lg:py-0 lg:pb-3" : container,
+    ]}
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <a href="/" aria-current={current("/")} class="flex min-w-0 items-center gap-2 rounded-md">
+        <span class="shrink-0 rounded-md border border-pink-mist bg-petal-frost p-1">
+          <img src="/logo.png" alt="" width="512" height="512" class="size-7" />
+        </span>
+        <span class:list={["min-w-0", compact && "max-sm:sr-only"]}>
+          <span class="block font-display text-headline-sm leading-none">Parking Parents</span>
+          <span class="block font-mono text-mono-sm text-on-surface-variant uppercase">The Parent's Park Guide</span>
+          <span class="sr-only">home</span>
+        </span>
+      </a>
+      <slot name="count" />
+    </div>
+    <nav aria-label="Main">
+      <ul class="flex flex-wrap items-center -mx-2.5">
+        {
+          pages.map(({ label, href }) => (
+            <li>
               <a
                 href={href}
-                aria-current={href === Astro.url.pathname ? "page" : undefined}
-                class="relative focus-visible:z-10 flex items-center gap-1.5 px-2.5 py-1.5 mx-px rounded-full text-label-lg transition-colors text-on-surface-variant hover:text-on-surface hover:bg-surface-container aria-[current=page]:text-on-secondary-container aria-[current=page]:bg-secondary-container"
+                aria-current={current(href)}
+                class="relative focus-visible:z-10 block px-2.5 py-1.5 mx-px rounded-full text-label-lg transition-colors text-on-surface-variant hover:text-on-surface hover:bg-surface-container aria-[current=page]:text-on-secondary-container aria-[current=page]:bg-secondary-container"
               >
-                <Icon class="shrink-0 size-5" />
-                <span class:list={[iconOnly && "sr-only"]}>{label}</span>
+                {label}
               </a>
             </li>
-          ))}
-        </ul>
-      ))
-    }
-  </nav>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
 </header>
