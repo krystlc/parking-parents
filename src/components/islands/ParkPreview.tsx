@@ -54,9 +54,12 @@ function Details({ park, map }: { park: MapPark; map: Props["map"] }) {
     // Radix moves the focus only when the panel opens, not when a different pin changes the park
     if (!panel.contains(document.activeElement)) panel.querySelector("button")!.focus();
 
+    const leaflet = map.current!;
+    const keepPin = () => panToPin(leaflet, [...park.coordinates], panel);
     // The observer also calls the function one time at the start
-    const observer = new ResizeObserver(() => map.current && panToPin(map.current, [...park.coordinates], panel));
+    const observer = new ResizeObserver(keepPin);
     observer.observe(panel);
+    observer.observe(leaflet.getContainer());
     return () => observer.disconnect();
   }, [park, map]);
 

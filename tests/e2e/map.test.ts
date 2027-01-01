@@ -488,14 +488,24 @@ test.describe("floating preview", () => {
 test.describe("selected pin", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-  for (const [width, height] of [
-    [320, 568],
-    [390, 800],
-    [768, 1024],
-    [1024, 768],
-    [1440, 900],
+  for (const [width, height, text] of [
+    [320, 568, "100%"],
+    [390, 800, "100%"],
+    [768, 1024, "100%"],
+    [1024, 768, "100%"],
+    [1440, 900, "100%"],
+    // The preview becomes lower, and its content scrolls
+    [390, 300, "100%"],
+    [1280, 320, "100%"],
+    [320, 568, "200%"],
+    [390, 800, "200%"],
+    [600, 800, "200%"],
+    [640, 800, "200%"],
+    [768, 1024, "200%"],
+    [1024, 400, "200%"],
+    [1280, 320, "200%"],
   ] as const) {
-    test(`is not below the preview or a map control at ${width} x ${height} pixels`, async ({ page }) => {
+    test(`is not below the preview or a map control at ${width} x ${height} pixels with a text size of ${text}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto("/parks/");
       await expect(parkMarkers(page).first()).toBeVisible();
@@ -504,7 +514,10 @@ test.describe("selected pin", () => {
       for (const name of names) {
         // Each park starts from the same view
         await page.goto("/parks/");
-        await pin(page, name).click();
+        await expect(pin(page, name)).toBeVisible();
+        await page.addStyleTag({ content: `html { font-size: ${text} }` });
+        // Large text makes the map lower, and can put the pin below the edge
+        await pin(page, name).press("Enter");
         const preview = previewOf(page, name);
         await expect(preview).toBeVisible();
         // A modal sheet hides the page from a screen reader, so a role does not find the pin
@@ -516,10 +529,14 @@ test.describe("selected pin", () => {
           expect(box.x).toBeGreaterThanOrEqual(map.x);
           expect(box.y).toBeGreaterThanOrEqual(map.y);
           expect(box.x + box.width).toBeLessThanOrEqual(map.x + map.width);
+          expect(box.y + box.height).toBeLessThanOrEqual(map.y + map.height);
           for (const cover of covers) {
             for (const part of await cover.all()) expect(overlap(box, await boxOf(part)), name).toBe(false);
           }
         }).toPass({ timeout: 3000 });
+        const link = preview.getByRole("link", { name: "View Full Details & Updates" });
+        await link.focus();
+        await expect(link).toBeInViewport();
       }
     });
   }
