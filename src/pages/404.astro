@@ -1,0 +1,15 @@
+---
+import Hero from "../components/Hero.astro";
+import Base from "../layouts/Base.astro";
+import { button } from "../lib/classes.ts";
+---
+
+<Base title="Page not found | Parking Parents" noindex>
+  <main class="container mx-auto">
+    <Hero>
+      <Fragment slot="heading">Page not found</Fragment>
+      This page does not exist.
+      <a slot="actions" href="/parks/" class={button()}>Find a Park</a>
+    </Hero>
+  </main>
+</Base>

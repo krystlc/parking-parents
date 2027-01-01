@@ -1,0 +1,13 @@
+---
+import ReportCard from "../components/ReportCard.astro";
+import Base from "../layouts/Base.astro";
+import { getReports } from "../lib/content.ts";
+
+const reports = await getReports();
+---
+
+<Base title="Field Reports | Parking Parents">
+  <main class="w-full mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl space-y-8 py-12">
+    {reports.map((report) => <ReportCard report={report} />)}
+  </main>
+</Base>

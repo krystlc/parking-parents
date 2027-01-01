@@ -1,0 +1,25 @@
+---
+import { ChevronRight } from "@lucide/astro";
+import { breadcrumbs } from "../lib/seo.ts";
+
+const items = breadcrumbs(Astro.url.pathname);
+---
+
+<nav aria-label="Breadcrumb">
+  <ol class="flex items-center gap-1.5">
+    {
+      items.map(({ label, href }, index) => (
+        <li class="flex items-center gap-1.5 min-w-0">
+          {index > 0 && <ChevronRight class="shrink-0 size-5 text-muted" />}
+          <a
+            href={href}
+            aria-current={index === items.length - 1 ? "page" : undefined}
+            class="truncate text-sm text-muted font-medium hover:text-default transition-colors aria-[current=page]:text-primary aria-[current=page]:font-semibold focus-visible:outline-primary"
+          >
+            {label}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>

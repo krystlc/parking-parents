@@ -1,0 +1,34 @@
+---
+import { Box } from "@lucide/astro";
+import type { CollectionEntry } from "astro:content";
+import { badge, button } from "../lib/classes.ts";
+import ReportCard from "./ReportCard.astro";
+
+interface Props {
+  reports: CollectionEntry<"reports">[];
+}
+const { reports } = Astro.props;
+---
+
+<section>
+  <div class="flex items-center justify-between mb-8">
+    <h2 class="text-2xl font-bold flex items-center gap-2"><Box class="size-[1em]" /> Field Reports</h2>
+    <span class={badge("subtleInfo")}>{reports.length} {reports.length === 1 ? "Update" : "Updates"}</span>
+  </div>
+  {
+    reports.length > 0 ? (
+      <div class="grid grid-cols-1 gap-4">
+        {reports.map((report) => (
+          <ReportCard report={report} />
+        ))}
+      </div>
+    ) : (
+      <div class="text-center p-10 border-2 border-dashed border-gray-200 dark:border-gray-800 rounded-2xl">
+        <p class="text-muted">No field reports yet. Be the first to share an update!</p>
+        <button type="button" disabled class:list={[button("ghost"), "mt-2"]}>
+          Submit a correction
+        </button>
+      </div>
+    )
+  }
+</section>

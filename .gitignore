@@ -1,13 +1,15 @@
-# Nuxt dev/build outputs
-.output
-.data
-.nuxt
-.nitro
-.cache
+# Build outputs
 dist
+.astro
+.wrangler
 
-# Node dependencies
+# Dependencies
 node_modules
+.pnpm-store
+
+# Test outputs
+test-results
+playwright-report
 
 # Logs
 logs
@@ -22,6 +24,6 @@ logs
 .env
 .env.*
 !.env.example
-
-# Local Netlify folder
-.netlify
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

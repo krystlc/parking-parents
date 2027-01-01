@@ -1,0 +1,36 @@
+---
+import type { GetStaticPaths } from "astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ParkDetails from "../../components/ParkDetails.astro";
+import ReportDetails from "../../components/ReportDetails.astro";
+import Base from "../../layouts/Base.astro";
+import { container } from "../../lib/classes.ts";
+import { getParks, getReports, parkSlugOf } from "../../lib/content.ts";
+import { breadcrumbJsonLd, parkJsonLd, reviewJsonLd } from "../../lib/seo.ts";
+
+export const getStaticPaths = (async () => [
+  ...(await getParks()).map((park) => ({ params: { slug: park.id }, props: { entry: park } })),
+  ...(await getReports()).map((report) => ({ params: { slug: report.id }, props: { entry: report } })),
+]) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const { title, description } = entry.data;
+const isPark = entry.collection === "parks";
+---
+
+<Base
+  title={title}
+  description={description}
+  ogTitle={`${title} - Best Parks for Kids`}
+  articleTags={isPark ? entry.data.ageGroup : entry.data.vibe}
+  jsonLd={[
+    breadcrumbJsonLd(Astro.url.pathname),
+    isPark ? parkJsonLd(entry) : reviewJsonLd(parkSlugOf(entry.id), entry),
+  ]}
+  shareImage
+>
+  <main class:list={[container, "py-12 space-y-4"]}>
+    <Breadcrumbs />
+    {isPark ? <ParkDetails park={entry} /> : <ReportDetails report={entry} />}
+  </main>
+</Base>

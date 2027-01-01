@@ -1,0 +1,45 @@
+---
+import { CircleCheck, ClipboardCheck } from "@lucide/astro";
+import { button } from "../lib/classes.ts";
+
+interface Props {
+  /** The first line of the copied text. */
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<div data-checklist={title}>
+  <slot />
+  <button type="button" class:list={[button("soft", "sm"), "group"]} data-copy>
+    <ClipboardCheck class="shrink-0 size-4 group-data-copied:hidden" />
+    <CircleCheck class="shrink-0 size-4 hidden group-data-copied:block" />
+    <span aria-live="polite">Copy to Notes</span>
+  </button>
+</div>
+
+<script>
+  for (const checklist of document.querySelectorAll<HTMLElement>("[data-checklist]")) {
+    const button = checklist.querySelector<HTMLButtonElement>("[data-copy]")!;
+    const label = button.querySelector("span")!;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const setCopied = (copied: boolean) => {
+      button.toggleAttribute("data-copied", copied);
+      label.textContent = copied ? "Copied to Clipboard!" : "Copy to Notes";
+    };
+
+    button.addEventListener("click", async () => {
+      const items = [...checklist.querySelectorAll("li")].map((item) => `[ ] ${item.innerText.trim()}`);
+      const note = [checklist.dataset.checklist, "-------------------", ...items, "", "Shared from ParkScout"];
+      try {
+        await navigator.clipboard.writeText(note.join("\n"));
+      } catch {
+        return; // The browser rejected the copy. The button must not show a success.
+      }
+      setCopied(true);
+      clearTimeout(timer);
+      timer = setTimeout(() => setCopied(false), 2000);
+    });
+  }
+</script>

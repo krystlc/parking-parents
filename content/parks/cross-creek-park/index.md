@@ -1,6 +1,6 @@
 ---
 title: Cross Creek Park
-description: It's nice.
+description: Fenced, shaded park in Tampa with paved paths and no restrooms. Full field notes are coming soon.
 fenced: true
 shade: true
 restrooms: false

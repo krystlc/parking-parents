@@ -1,0 +1,4 @@
+# Copy this file to .dev.vars and set your own values. Git ignores .dev.vars.
+# The browser tests use the values in this file. They are not real.
+RESEND_API_KEY=not-a-real-key
+RESEND_AUDIENCE_ID=not-a-real-audience

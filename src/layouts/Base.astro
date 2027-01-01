@@ -1,0 +1,67 @@
+---
+import "../styles/global.css";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { absoluteUrl, serializeJsonLd, shareImagePath, type JsonLd } from "../lib/seo.ts";
+import { SHARE_IMAGE_SIZE } from "../lib/share-image-size.ts";
+
+interface Props {
+  title: string;
+  description?: string;
+  ogTitle?: string;
+  articleTags?: string[];
+  jsonLd?: JsonLd[];
+  /** The page has a share image. */
+  shareImage?: boolean;
+  /** The content fills the screen and there is no footer. */
+  fullscreen?: boolean;
+  /** Search engines do not list the page. */
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  ogTitle,
+  articleTags = [],
+  jsonLd = [],
+  shareImage = false,
+  fullscreen = false,
+  noindex = false,
+} = Astro.props;
+const { pathname } = Astro.url;
+const image = shareImage && absoluteUrl(shareImagePath(pathname));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={absoluteUrl(pathname)} />}
+    <link rel="icon" href="/favicon.ico" />
+    {ogTitle && <meta property="og:title" content={ogTitle} />}
+    {ogTitle && <meta property="og:description" content={description} />}
+    {
+      image && (
+        <>
+          <meta property="og:image" content={image} />
+          <meta property="og:image:type" content="image/png" />
+          <meta property="og:image:width" content={String(SHARE_IMAGE_SIZE.width)} />
+          <meta property="og:image:height" content={String(SHARE_IMAGE_SIZE.height)} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:image" content={image} />
+        </>
+      )
+    }
+    {articleTags.map((tag) => <meta property="article:tag" content={tag} />)}
+    {jsonLd.map((data) => <script is:inline type="application/ld+json" set:html={serializeJsonLd(data)} />)}
+  </head>
+  <body class:list={[fullscreen && "h-dvh flex flex-col overflow-hidden"]}>
+    <Header />
+    <slot />
+    {!fullscreen && <Footer />}
+  </body>
+</html>
