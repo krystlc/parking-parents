@@ -52,9 +52,9 @@ const counts = [
     </Card>
   </section>
 
-  <main class:list={[stage, "flex flex-col gap-8 px-4 py-6 sm:p-6 lg:p-8"]}>
+  <main class:list={[stage, "flex flex-col gap-8 px-side py-6 sm:px-side-sm lg:px-side-lg lg:py-8"]}>
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
-      <Card tone="green" class:list={["flex flex-col justify-between gap-6 p-6", newest ? "xl:col-span-7" : "xl:col-span-12"]}>
+      <Card tone="green" class:list={["flex flex-col justify-between gap-6 px-card-lg py-6", newest ? "xl:col-span-7" : "xl:col-span-12"]}>
         <div>
           <h1 class="text-headline-lg-mobile text-balance text-on-surface sm:text-headline-lg">
             Park trips without the <em class="text-primary">"Are there restrooms?"</em> panic.

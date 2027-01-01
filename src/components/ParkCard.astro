@@ -27,7 +27,7 @@ const filterData = !featured && {
 ---
 
 <Card as="article" interactive class="relative flex flex-col" {...filterData}>
-  <div class:list={["flex flex-1 flex-col gap-2", featured ? "p-6" : "p-4"]}>
+  <div class:list={["flex flex-1 flex-col gap-2", featured ? "px-card-lg py-6" : "px-card py-4"]}>
     <div class="flex flex-wrap items-center justify-between gap-2 min-h-6 font-mono text-mono-sm uppercase">
       {
         featured && latest ? (
@@ -85,7 +85,7 @@ const filterData = !featured && {
       }
     </div>
   </div>
-  <div class:list={["flex flex-wrap items-center justify-between gap-2 border-t py-2", featured ? "px-6" : "px-4"]}>
+  <div class:list={["flex flex-wrap items-center justify-between gap-2 border-t py-2", featured ? "px-card-lg" : "px-card"]}>
     <span class="font-mono text-mono-sm uppercase text-on-surface-variant">
       {reports.length === 0 ? "No field reports yet" : `${reports.length} field ${reports.length === 1 ? "report" : "reports"}`}
     </span>

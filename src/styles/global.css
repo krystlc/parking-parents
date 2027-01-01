@@ -162,6 +162,14 @@
   --radius-lg: 1.25rem;
   --radius-xl: 1.75rem;
 
+  /* The distances at the sides: 1rem, 1.5rem and 2rem with usual text. Large text does not make them larger on a small
+     screen, so that the words have space. */
+  --spacing-side: min(1rem, 5vw);
+  --spacing-side-sm: min(1.5rem, 3.75vw);
+  --spacing-side-lg: min(2rem, 3.125vw);
+  --spacing-card: clamp(0.25rem, 10vw - 1rem, 1rem);
+  --spacing-card-lg: min(1.5rem, 7.5vw);
+
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 
@@ -240,7 +248,7 @@
   }
 
   body {
-    @apply antialiased bg-surface text-on-surface text-body-md wrap-break-word;
+    @apply antialiased bg-surface text-on-surface text-body-md;
   }
 
   h1,
@@ -279,18 +287,18 @@
   }
 
   & ul {
-    @apply list-disc list-outside mb-6 space-y-2 pl-8 text-on-surface-variant;
+    @apply list-disc list-outside mb-6 space-y-2 pl-[min(2rem,10vw)] text-on-surface-variant;
   }
   & ol {
     @apply list-decimal list-outside mb-6 space-y-2 ml-4;
   }
   & li {
-    @apply pl-2;
+    @apply pl-[min(0.5rem,2.5vw)];
   }
 
   & blockquote {
     @apply border-l-4 border-petal-rouge bg-surface-container
-      py-4 px-6 my-8 rounded-r-lg font-display text-headline-sm italic;
+      py-4 px-[clamp(0.25rem,15vw-1.5rem,1.5rem)] my-8 rounded-r-lg font-display text-headline-sm italic;
 
     & p {
       @apply mb-0 text-on-surface;

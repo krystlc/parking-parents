@@ -13,10 +13,10 @@ const { frontmatter, headings } = Astro.props;
 <Base title={frontmatter.title} description={frontmatter.description} shareImage>
   <main class:list={[container, "grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(min-content,calc((100%-6rem)/3))] gap-[min(3rem,6.25vw)] py-12"]}>
     <Card as="article" tone="tint" class="prose">
-      <div class="p-4 sm:p-6"><slot /></div>
+      <div class="px-card py-4 sm:px-side-sm sm:py-6"><slot /></div>
     </Card>
     <aside class="hidden md:block">
-      <Card class="sticky top-0 p-4 sm:p-6">
+      <Card class="sticky top-0 px-card py-4 sm:px-side-sm sm:py-6">
         <TableOfContents headings={headings.filter(({ depth }) => depth === 2)} />
       </Card>
     </aside>

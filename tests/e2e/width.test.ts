@@ -86,6 +86,28 @@ const cutText = (page: Page) =>
     return [...cut];
   });
 
+/** The words with a line break inside. The break can be only after a hyphen or a slash, or at a dash. */
+const brokenWords = (page: Page, minimum: number) =>
+  page.evaluate((minimum) => {
+    const broken: string[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement!;
+      if (!parent.checkVisibility() || parent.closest("script, style, .sr-only, .leaflet-container")) continue;
+      for (const { 0: word, index } of node.textContent!.matchAll(/[^\s/–—-]+/g)) {
+        const range = document.createRange();
+        const letters = [...word.matchAll(/./gsu)].map((letter) => {
+          range.setStart(node!, index + letter.index);
+          range.setEnd(node!, index + letter.index + letter[0].length);
+          return range.getBoundingClientRect();
+        });
+        const width = letters.reduce((sum, letter) => sum + letter.width, 0);
+        if (letters.at(-1)!.top > letters[0]!.top + 4 && width <= minimum) broken.push(word);
+      }
+    }
+    return broken;
+  }, minimum);
+
 for (const width of [320, 360, 390, 768, 1024, 1440]) {
   for (const text of ["100%", "200%"]) {
     test(`has no page that is wider than ${width} pixels with a text size of ${text}`, async ({ page }) => {
@@ -103,6 +125,8 @@ for (const width of [320, 360, 390, 768, 1024, 1440]) {
         );
         expect.soft(pageWidth, path).toBeLessThanOrEqual(width);
         expect.soft(await cutText(page), path).toEqual([]);
+        // At 320 pixels, a word that is wider than the content can break
+        expect.soft(await brokenWords(page, width === 320 ? 288 : Infinity), path).toEqual([]);
       }
     });
   }

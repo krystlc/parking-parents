@@ -7,7 +7,7 @@ const reports = await getReports();
 ---
 
 <Base title="Field Reports | Parking Parents">
-  <main class="w-full mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl space-y-8 py-12">
+  <main class="w-full mx-auto px-side sm:px-side-sm lg:px-side-lg max-w-3xl space-y-8 py-12">
     <h1 class="text-headline-lg-mobile sm:text-headline-lg">Field Reports</h1>
     {reports.map((report) => <ReportCard report={report} />)}
   </main>
