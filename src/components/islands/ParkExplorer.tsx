@@ -19,7 +19,12 @@ export default function ParkExplorer({ parks }: { parks: MapPark[] }) {
   const matches = useMemo(() => parks.filter((park) => matchesFilters(park, filters)), [parks, filters]);
 
   useEffect(() => {
-    history.replaceState(history.state, "", location.pathname + filterQuery(filters));
+    const query = filterQuery(filters);
+    history.replaceState(history.state, "", location.pathname + query);
+    // The link to the home page is outside this island. The links of the map to other sites can also have the path `/`.
+    for (const link of document.links) {
+      if (link.origin === location.origin && link.pathname === "/") link.href = `/${query}`;
+    }
   }, [filters]);
 
   const openPreview = useCallback((slug: string, marker: HTMLElement | undefined) => {
