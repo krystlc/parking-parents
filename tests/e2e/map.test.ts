@@ -399,7 +399,7 @@ test.describe("pins", () => {
       await expect(previewOf(page, HIGHLAND)).toBeVisible();
       // The key must not also press the close button, which gets the focus
       await page.waitForTimeout(300);
-      await expect(previewOf(page, HIGHLAND).getByRole("button", { name: "Close" })).toBeFocused();
+      await expect(previewOf(page, HIGHLAND)).toBeFocused();
       await page.keyboard.press("Escape");
       await expect(pin(page, HIGHLAND)).toBeFocused();
     });
@@ -444,7 +444,7 @@ test.describe("floating preview", () => {
     await pin(page, "Branchton Park").click();
     await expect(previewOf(page, "Branchton Park")).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(1);
-    await expect(previewOf(page, "Branchton Park").getByRole("button", { name: "Close" })).toBeFocused();
+    await expect(previewOf(page, "Branchton Park")).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(pin(page, "Branchton Park")).toBeFocused();
@@ -631,6 +631,19 @@ test.describe("window that becomes smaller or larger than 1024 pixels", () => {
     await resize(page, 1100);
     await expect(page.getByLabel("Search")).toBeFocused();
     await expect(page.getByLabel("Search")).toHaveValue("park");
+  });
+
+  test("keeps the preview open when a person types in the rail search during the change", async ({ page }) => {
+    await resize(page, 1100);
+    await page.goto("/parks/");
+    await pin(page, HIGHLAND).click();
+    await page.getByLabel("Search").pressSequentially("highland");
+    await resize(page, 1000);
+    await expect(previewOf(page, HIGHLAND)).toBeFocused();
+    await page.keyboard.press("Space");
+    await page.keyboard.type("rec");
+    await page.keyboard.press("Enter");
+    await expect(previewOf(page, HIGHLAND)).toBeFocused();
   });
 });
 

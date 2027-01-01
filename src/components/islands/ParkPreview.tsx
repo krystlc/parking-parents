@@ -31,6 +31,11 @@ export default function ParkPreview({ open, onClose, park, marker, map, wide }: 
         side={wide ? "float" : "right"}
         // The card stays while a person moves the map or uses a filter
         onInteractOutside={(event) => wide && event.preventDefault()}
+        // Not on a button: the next key of a person who types in the rail would press it
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          (event.currentTarget as HTMLElement).focus();
+        }}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           // The card becomes a sheet, or the sheet a card. The new one already has the focus.
@@ -52,7 +57,7 @@ function Details({ park, map }: { park: MapPark; map: Props["map"] }) {
   useEffect(() => {
     const panel = root.current!.closest<HTMLElement>("[role=dialog]")!;
     // Radix moves the focus only when the panel opens, not when a different pin changes the park
-    if (!panel.contains(document.activeElement)) panel.querySelector("button")!.focus();
+    if (!panel.contains(document.activeElement)) panel.focus();
 
     const leaflet = map.current!;
     const keepPin = () => panToPin(leaflet, [...park.coordinates], panel);
