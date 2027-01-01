@@ -4,10 +4,10 @@ One PR. Groups 1 to 4 are in sequence. No task deploys, or sends a request to Re
 
 ## 1. Tokens and fonts
 
-- [ ] 1.1 Take screenshots of all 12 pages at 390 and 1280 pixels, in light and dark mode, and keep them outside the repository. Verify: 48 files.
-- [ ] 1.2 Add and remove the packages of `design.md`, decisions 6, 9 and 10, with exact versions. Verify: `pnpm install --frozen-lockfile` passes two times without a lockfile change.
-- [ ] 1.3 Replace the theme part of `global.css`: fonts, colors, type scale, corners, motion, `prose` rules and cluster marker. Delete the `--ui-*` names. Verify: `git grep -n "\-\-ui-" -- src` shows only the container width.
-- [ ] 1.4 Write `tests/unit/theme.test.ts`. Verify: it passes, and fails with fault 1.
+- [x] 1.1 Take screenshots of all 12 pages at 390 and 1280 pixels, in light and dark mode, and keep them outside the repository. Verify: 48 files.
+- [x] 1.2 Add and remove the packages of `design.md`, decisions 6, 9 and 10, with exact versions. Verify: `pnpm install --frozen-lockfile` passes two times without a lockfile change.
+- [x] 1.3 Replace the theme part of `global.css`: fonts, colors, type scale, corners, motion, `prose` rules and cluster marker. Delete the `--ui-*` names. Verify: `git grep -n "\-\-ui-" -- src` shows only the container width.
+- [x] 1.4 Write `tests/unit/theme.test.ts`. Verify: it passes, and fails with fault 1.
 
 ## 2. Static parts
 

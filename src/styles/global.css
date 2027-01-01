@@ -1,88 +1,234 @@
+@import "@fontsource/cormorant/latin-600.css";
+@import "@fontsource/cormorant/latin-600-italic.css";
+@import "@fontsource/lato/latin-400.css";
+@import "@fontsource/lato/latin-700.css";
+@import "@fontsource/source-code-pro/latin-500.css";
 @import "tailwindcss";
 
-/* Color names. A new theme changes only this file. */
+/* The color roles of the design guide. A new theme changes only this file. */
 :root {
   color-scheme: light;
   --ui-container: 80rem;
-  --ui-primary: var(--color-green-500);
-  --ui-info: var(--color-blue-500);
-  --ui-secondary: var(--color-blue-500);
-  --ui-warning: var(--color-yellow-500);
-  --ui-text-dimmed: var(--color-slate-400);
-  --ui-text-muted: var(--color-slate-500);
-  --ui-text-toned: var(--color-slate-600);
-  --ui-text: var(--color-slate-700);
-  --ui-text-highlighted: var(--color-slate-900);
-  --ui-text-inverted: var(--color-white);
-  --ui-bg: var(--color-white);
-  --ui-bg-muted: var(--color-slate-50);
-  --ui-bg-elevated: var(--color-slate-100);
-  --ui-bg-accented: var(--color-slate-200);
-  --ui-bg-inverted: var(--color-slate-900);
-  --ui-border: var(--color-slate-200);
-  --ui-border-muted: var(--color-slate-200);
-  --ui-border-accented: var(--color-slate-300);
+  --primary: #9d3c5e;
+  --on-primary: #ffffff;
+  --primary-container: #e27396;
+  --on-primary-container: #5f082f;
+  --secondary: #3c6569;
+  --on-secondary: #ffffff;
+  --secondary-container: #bce7eb;
+  --on-secondary-container: #234d51;
+  --tertiary: #59614c;
+  --on-tertiary: #ffffff;
+  --tertiary-container: #eaf2d7;
+  --on-tertiary-container: #2b3220;
+  --error: #ba1a1a;
+  --on-error: #ffffff;
+  --error-container: #ffdad6;
+  --on-error-container: #93000a;
+  --surface: #fff8f8;
+  --on-surface: #22191b;
+  --surface-dim: #e7d6d9;
+  --surface-bright: #fff8f8;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #fff0f2;
+  --surface-container: #fceaec;
+  --surface-container-high: #f6e4e7;
+  --surface-container-highest: #f0dee1;
+  --surface-variant: #f7dce1;
+  --on-surface-variant: #544246;
+  --outline: #877276;
+  --outline-variant: #dac0c5;
+  --inverse-surface: #382e30;
+  --inverse-on-surface: #ffecef;
+  --inverse-primary: #ffb1c6;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --ui-primary: var(--color-green-400);
-    --ui-info: var(--color-blue-400);
-    --ui-secondary: var(--color-blue-400);
-    --ui-warning: var(--color-yellow-400);
-    --ui-text-dimmed: var(--color-slate-500);
-    --ui-text-muted: var(--color-slate-400);
-    --ui-text-toned: var(--color-slate-300);
-    --ui-text: var(--color-slate-200);
-    --ui-text-highlighted: var(--color-white);
-    --ui-text-inverted: var(--color-slate-900);
-    --ui-bg: var(--color-slate-900);
-    --ui-bg-muted: var(--color-slate-800);
-    --ui-bg-elevated: var(--color-slate-800);
-    --ui-bg-accented: var(--color-slate-700);
-    --ui-bg-inverted: var(--color-white);
-    --ui-border: var(--color-slate-800);
-    --ui-border-muted: var(--color-slate-700);
-    --ui-border-accented: var(--color-slate-700);
+    --primary: #ffb1c6;
+    --on-primary: #610a30;
+    --primary-container: #e27396;
+    --on-primary-container: #5f082f;
+    --secondary: #a3ced2;
+    --on-secondary: #06363a;
+    --secondary-container: #234d51;
+    --on-secondary-container: #bce7eb;
+    --tertiary: #c2cab0;
+    --on-tertiary: #2c3321;
+    --tertiary-container: #424936;
+    --on-tertiary-container: #eaf2d7;
+    --error: #ffb4ab;
+    --on-error: #690005;
+    --error-container: #93000a;
+    --on-error-container: #ffdad6;
+    --surface: #1a1113;
+    --on-surface: #f0dee1;
+    --surface-dim: #1a1113;
+    --surface-bright: #413639;
+    --surface-container-lowest: #140c0e;
+    --surface-container-low: #22191b;
+    --surface-container: #271d1f;
+    --surface-container-high: #31272a;
+    --surface-container-highest: #3d3234;
+    --surface-variant: #544246;
+    --on-surface-variant: #dac0c5;
+    --outline: #a28b90;
+    --outline-variant: #544246;
+    --inverse-surface: #f0dee1;
+    --inverse-on-surface: #382e30;
+    --inverse-primary: #9d3c5e;
   }
 }
 
-/* The system font stack of the old site. The default of Tailwind is different. */
+/* Only the values of the guide are available. The Tailwind colors, sizes, weights and corners are not. */
 @theme {
-  --font-sans:
-    ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --color-*: initial;
+  --text-*: initial;
+  --font-weight-*: initial;
+  --radius-*: initial;
+
+  /* Brand colors, equal in light and dark mode. Text on them is always `on-primary-container`. */
+  --color-petal-rouge: #e27396;
+  --color-pink-mist: #ea9ab2;
+  --color-petal-frost: #efcfe3;
+  --color-beige: #eaf2d7;
+  --color-light-blue: #b3dee2;
+
+  --font-display: "Cormorant", ui-serif, Georgia, serif;
+  --font-sans: "Lato", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, monospace;
+
+  /* Each weight here has a font file: 400 and 700 for Lato, 600 for Cormorant */
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --text-display-md: 3rem;
+  --text-display-md--line-height: 3.25rem;
+  --text-display-md--font-weight: 600;
+  --text-display-md--letter-spacing: -0.0625rem;
+  --text-display-md-mobile: 1.875rem;
+  --text-display-md-mobile--line-height: 2.125rem;
+  --text-display-md-mobile--font-weight: 600;
+  --text-display-md-mobile--letter-spacing: -0.03125rem;
+  --text-headline-lg: 2.25rem;
+  --text-headline-lg--line-height: 2.625rem;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-lg--letter-spacing: -0.03125rem;
+  --text-headline-lg-mobile: 1.625rem;
+  --text-headline-lg-mobile--line-height: 2rem;
+  --text-headline-lg-mobile--font-weight: 600;
+  --text-headline-lg-mobile--letter-spacing: -0.015625rem;
+  --text-headline-md: 1.75rem;
+  --text-headline-md--line-height: 2.125rem;
+  --text-headline-md--font-weight: 600;
+  --text-headline-md--letter-spacing: -0.015625rem;
+  --text-headline-sm: 1.375rem;
+  --text-headline-sm--line-height: 1.75rem;
+  --text-headline-sm--font-weight: 600;
+  --text-headline-sm--letter-spacing: 0rem;
+  --text-title-lg: 1.25rem;
+  --text-title-lg--line-height: 1.75rem;
+  --text-title-lg--font-weight: 700;
+  --text-title-lg--letter-spacing: 0rem;
+  --text-title-md: 1rem;
+  --text-title-md--line-height: 1.5rem;
+  --text-title-md--font-weight: 700;
+  --text-title-md--letter-spacing: 0.00625rem;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.75rem;
+  --text-body-lg--font-weight: 400;
+  --text-body-lg--letter-spacing: 0rem;
+  --text-body-md: 0.9375rem;
+  --text-body-md--line-height: 1.5rem;
+  --text-body-md--font-weight: 400;
+  --text-body-md--letter-spacing: 0.00625rem;
+  --text-label-lg: 0.875rem;
+  --text-label-lg--line-height: 1.25rem;
+  --text-label-lg--font-weight: 700;
+  --text-label-lg--letter-spacing: 0.015625rem;
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 1rem;
+  --text-label-sm--font-weight: 700;
+  --text-label-sm--letter-spacing: 0.025rem;
+  --text-mono-sm: 0.75rem;
+  --text-mono-sm--line-height: 1rem;
+  --text-mono-sm--font-weight: 500;
+  --text-mono-sm--letter-spacing: 0.01875rem;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+
+  --animate-sheet-in: sheet-in 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-sheet-out: sheet-out 180ms cubic-bezier(0.3, 0, 1, 1) forwards;
+  --animate-fade-in: fade-in 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-fade-out: fade-out 180ms cubic-bezier(0.3, 0, 1, 1) forwards;
+
+  /* `--sheet-from` is the position of the closed sheet */
+  @keyframes sheet-in {
+    from {
+      translate: var(--sheet-from);
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      translate: var(--sheet-from);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
 }
 
 @theme inline {
-  --color-primary: var(--ui-primary);
-  --color-primary-50: var(--color-green-50);
-  --color-primary-500: var(--color-green-500);
-  --color-primary-900: var(--color-green-900);
-  --color-info: var(--ui-info);
-  --color-secondary: var(--ui-secondary);
-  --color-warning: var(--ui-warning);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--on-secondary);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-tertiary: var(--tertiary);
+  --color-on-tertiary: var(--on-tertiary);
+  --color-tertiary-container: var(--tertiary-container);
+  --color-on-tertiary-container: var(--on-tertiary-container);
+  --color-error: var(--error);
+  --color-on-error: var(--on-error);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+  --color-surface: var(--surface);
+  --color-on-surface: var(--on-surface);
+  --color-surface-dim: var(--surface-dim);
+  --color-surface-bright: var(--surface-bright);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-surface-variant: var(--surface-variant);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-inverse-surface: var(--inverse-surface);
+  --color-inverse-on-surface: var(--inverse-on-surface);
+  --color-inverse-primary: var(--inverse-primary);
 
-  --text-color-dimmed: var(--ui-text-dimmed);
-  --text-color-muted: var(--ui-text-muted);
-  --text-color-toned: var(--ui-text-toned);
-  --text-color-default: var(--ui-text);
-  --text-color-highlighted: var(--ui-text-highlighted);
-  --text-color-inverted: var(--ui-text-inverted);
-
-  --background-color-default: var(--ui-bg);
-  --background-color-muted: var(--ui-bg-muted);
-  --background-color-elevated: var(--ui-bg-elevated);
-  --background-color-accented: var(--ui-bg-accented);
-  --background-color-inverted: var(--ui-bg-inverted);
-
-  --border-color-default: var(--ui-border);
-  --border-color-muted: var(--ui-border-muted);
-  --border-color-accented: var(--ui-border-accented);
-  --divide-color-default: var(--ui-border);
-  --ring-color-default: var(--ui-border);
-  --ring-color-accented: var(--ui-border-accented);
-  --ring-color-inverted: var(--ui-bg-inverted);
+  --color-primary-hover: color-mix(in srgb, var(--primary) 90%, var(--on-surface));
+  --color-secondary-container-hover: color-mix(in srgb, var(--secondary-container) 90%, var(--on-secondary-container));
 }
 
 @layer base {
@@ -90,35 +236,50 @@
   ::after,
   ::before,
   ::backdrop {
-    border-color: var(--ui-border);
+    border-color: var(--color-outline-variant);
   }
 
   body {
-    @apply antialiased text-default bg-default;
+    @apply antialiased bg-surface text-on-surface text-body-md;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-semibold;
   }
 
   button:not(:disabled) {
     cursor: pointer;
   }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }
 
 @utility prose {
   & h1 {
-    @apply text-4xl font-extrabold tracking-tight mb-8 mt-4;
+    @apply text-headline-lg-mobile sm:text-headline-lg mb-8 mt-4;
   }
   & h2 {
-    @apply text-2xl font-bold mt-10 mb-4 pb-2 scroll-mt-4;
+    @apply text-headline-md mt-10 mb-4 pb-2 scroll-mt-4;
   }
   & h3 {
-    @apply text-xl font-semibold mt-8 mb-4;
+    @apply text-headline-sm mt-8 mb-4;
   }
 
   & p {
-    @apply leading-relaxed mb-4 text-muted;
+    @apply mb-4 text-on-surface-variant;
+  }
+
+  & a {
+    @apply text-primary underline;
   }
 
   & ul {
-    @apply list-disc list-outside mb-6 space-y-2 pl-8 text-muted;
+    @apply list-disc list-outside mb-6 space-y-2 pl-8 text-on-surface-variant;
   }
   & ol {
     @apply list-decimal list-outside mb-6 space-y-2 ml-4;
@@ -128,38 +289,38 @@
   }
 
   & blockquote {
-    @apply border-l-4 border-primary-500 bg-primary-50/50 dark:bg-primary-900/10
-      py-4 px-6 my-8 rounded-r-lg italic;
+    @apply border-l-4 border-petal-rouge bg-surface-container
+      py-4 px-6 my-8 rounded-r-lg font-display text-headline-sm italic;
 
     & p {
-      @apply mb-0 text-default;
+      @apply mb-0 text-on-surface;
     }
   }
 
   & img {
-    @apply rounded-2xl shadow-md my-8;
+    @apply rounded-lg shadow-md my-8;
   }
 
   & hr {
-    @apply my-8 border-muted;
+    @apply my-8;
   }
 
   & td {
-    @apply leading-relaxed mb-4 text-muted first:pr-8 border border-muted p-2;
+    @apply mb-4 text-on-surface-variant first:pr-8 border p-2;
   }
 }
 
 /* Side panels: from the bottom on a small screen, from the side on a wide screen. */
 .panel {
-  @apply fixed m-0 max-h-full max-w-none bg-default text-default divide-y divide-default
+  @apply fixed m-0 max-h-full max-w-none bg-surface text-on-surface divide-y
     inset-x-0 top-auto bottom-0 w-full overflow-y-auto focus:outline-none;
 
   &::backdrop {
-    background: color-mix(in oklab, var(--ui-bg-elevated) 75%, transparent);
+    background: color-mix(in oklab, var(--color-surface-dim) 75%, transparent);
   }
 
   @variant sm {
-    @apply inset-y-0 h-full max-w-md ring ring-default shadow-lg;
+    @apply inset-y-0 h-full max-w-md shadow-lg;
   }
 }
 .panel-left {
@@ -169,36 +330,15 @@
   @apply sm:left-auto sm:right-0 md:max-w-sm;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .panel[open] {
-    animation: panel-in 200ms ease-in-out;
-    --panel-from: 0 100%;
-
-    @variant sm {
-      --panel-from: 100% 0;
-    }
-  }
-  .panel-left[open] {
-    @variant sm {
-      --panel-from: -100% 0;
-    }
-  }
-}
-@keyframes panel-in {
-  from {
-    translate: var(--panel-from);
-  }
-}
-
 /* Two classes, because the Leaflet styles set `display: block` */
 .leaflet-marker-icon.custom-cluster-icon {
-  background: var(--color-primary-500);
-  color: white;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   border-radius: 50%;
-  border: 2px solid white;
+  border: 2px solid var(--color-on-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: bold;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  font-weight: 700;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.2);
 }
