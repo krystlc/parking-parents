@@ -48,6 +48,37 @@ The border of a text field SHALL have a contrast of 3.0 or more with the surface
 - **WHEN** a person opens `/`, `/kit/` and `/parks/branchton-park/`, and presses Tab until the end of each page
 - **THEN** each control and link shows an outline or a ring of 2 pixels when it has the focus
 
+#### Scenario: Keyboard focus on the map
+- **WHEN** the Filter button, a marker, a cluster or a zoom button has the focus, in light or dark mode
+- **THEN** its ring has two colors, and one of them has a contrast of 3.0 or more with each map color
+
+#### Scenario: Keyboard focus next to the current page
+- **WHEN** a person opens `/parks/` and moves the focus to "Blog" in the header
+- **THEN** the ring is visible on all sides
+
+### Requirement: Content fits a small screen and large text
+The sheets, the breadcrumb and the park cards SHALL show all their content on a phone.
+
+#### Scenario: Large text
+- **WHEN** a person opens the filter panel or a park preview at 320 or 390 pixels, with a text size of 200%
+- **THEN** no content is wider than the sheet, and "Apply" is reachable
+
+#### Scenario: Preview on a small phone
+- **WHEN** a person opens a park preview at 320 x 700 pixels
+- **THEN** all its content is visible without a scroll
+
+#### Scenario: Very long word in a park name
+- **WHEN** a person opens the preview of a park with a word of 35 letters in its name, at 320 pixels
+- **THEN** the close button is inside the sheet
+
+#### Scenario: Breadcrumb
+- **WHEN** a person opens a field report at 390 pixels
+- **THEN** each part of the breadcrumb is complete
+
+#### Scenario: Distance of a park
+- **WHEN** a person opens a park page at 320 or 768 pixels
+- **THEN** each distance badge has one line, and is 16 pixels or more from the park name or below it
+
 ### Requirement: Fonts come from the site
 The site SHALL serve Cormorant, Lato and Source Code Pro from its own files, and SHALL NOT load a font, style or icon from a different host.
 
@@ -95,6 +126,10 @@ The filter panel and the park preview SHALL be modal dialogs with a name. They S
 #### Scenario: Sheet above the map controls
 - **WHEN** a browser test at 1280 pixels notes the center of the "Zoom in" button, opens the filter panel and reads `document.elementFromPoint` at that position
 - **THEN** the element is inside the dialog
+
+#### Scenario: Two fast clicks
+- **WHEN** a person clicks two times on the Filter button, fast
+- **THEN** the second click closes the panel, and the Filter button has the focus
 
 #### Scenario: Click outside
 - **WHEN** a browser test at 1280 pixels opens the filter panel and clicks at the right side of the screen

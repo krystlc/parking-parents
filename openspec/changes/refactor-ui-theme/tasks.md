@@ -29,3 +29,10 @@ One PR. Groups 1 to 4 are in sequence. No task deploys, or sends a request to Re
 - [x] 4.3 Change the styling line in `README.md` (theme file and `src/components/ui/`). Verify: the paths exist.
 - [x] 4.4 Take the screenshots of 1.1 again and compare them with the guide. Verify: 48 files, and a list of visible differences for the PR.
 - [x] 4.5 Run `pnpm verify` on a clean copy. Verify: exit code 0, and `git diff --stat main -- content worker public tests/baseline scripts` is empty.
+
+## 5. Corrections after the validation
+
+- [x] 5.1 Correct the focus rings on the map and in the header. Verify: the ring tests in `tests/e2e/theme.test.ts` and `tests/unit/theme.test.ts` pass.
+- [x] 5.2 Correct the sheets: two fast clicks, large text, a very long word, height, corners and shadow. Verify: the new tests in `tests/e2e/map.test.ts` pass.
+- [x] 5.3 Correct the breadcrumb and the distance badges. Verify: the new tests in `tests/e2e/width.test.ts` pass.
+- [x] 5.4 Remove the shadow of a card before hover, and use the weight of the guide for the copyright line. Give the reason for each other difference in `design.md`, decision 12. Verify: the card test in `tests/e2e/theme.test.ts` passes.

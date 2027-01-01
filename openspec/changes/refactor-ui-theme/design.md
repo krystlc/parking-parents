@@ -74,7 +74,8 @@ Shapes:
 | Badge | `rounded-full px-2 py-1 text-label-sm`; variants `primary`, `secondary`, `tertiary`, `accent` (petal frost), `outline` |
 | Card | `rounded-lg border border-outline-variant`; `tone` is `paper` (lowest surface) or `tint` (low surface); `as` gives the element; `interactive` adds the hover lift |
 | Input | `rounded-full border border-outline`, lowest surface, placeholder in `on-surface-variant` |
-| Focus | 2 pixel outline in `primary`, with a 2 pixel distance |
+| Focus | 2 pixel outline in `primary`, with a 2 pixel distance. On the map: see decision 5. |
+| Sheet | `surface`, no shadow, `xl` corners on the free sides: the top on a phone, the right or the left side on a wide screen |
 
 ### 3. Sheet rules
 
@@ -83,6 +84,10 @@ The trial or the source of Radix shows these three traps:
 1. **Focus return.** Radix gives the focus back only to a `SheetTrigger`. Without one, the focus is lost (jsdom trial: `false` without a trigger, `true` with one). The Filter button must be a `SheetTrigger`. The preview opens from a map marker, so it needs `onCloseAutoFocus`: prevent the default and focus the marker element that opened it. `onSelect` in `ParkMap` must give that element (`event.target.getElement()`).
 2. **Layer.** Leaflet controls have `z-index: 1000` and the Filter button has 1001. The HTML `dialog` was above all of them, but a Radix sheet is not. Put `isolate` on the root element of `ParkExplorer`, and give the sheet `z-50`. Radix switches off the pointer for the page below, so a click test does not find this fault in all positions. The test must read `document.elementFromPoint` at the center of the zoom button.
 3. **Name.** `SheetTitle` gives the dialog its name. Set `aria-describedby={undefined}` when there is no description, or Radix writes a warning.
+
+**Two fast clicks on Filter.** The second click closes the sheet, as on main. Radix starts to listen for a click outside a moment after the opening, so it does not see a very fast second click. The overlay is thus also a `Dialog.Close`. Its `onMouseDown` prevents the default, so that the focus does not go to `body` before the sheet closes. The alternative, an open sheet with the focus in it, would give a different result for a fast and for a slow second click.
+
+**Height.** The preview has no height limit of its own. The `max-h-[40vh]` of main had no effect there, because the panel styles were stronger. With the sheet it had an effect, and hid the last 10 pixels at 320 x 700.
 
 The sheet keeps its sides: left for the filters, right for the preview, and from the bottom below 640 pixels.
 
@@ -161,6 +166,8 @@ Calculated with the WCAG 2 formula. Text needs 4.5. A control border, an icon an
 
 Hover: mix 10% of `on-surface` into the primary button (7.18 light, 8.00 dark), and 10% of `on-secondary-container` into the secondary button (6.05 light, 5.56 dark). Do not use transparency for text or for a button.
 
+**Focus ring on the map.** The map tiles are light in both modes, so the dark `primary` has a contrast of only 1.3 there. The controls on the map have a ring with two colors that are equal in both modes: an outline in `on-primary-container`, and `beige` between it and the control. The contrast between the two is 11.64. For each possible map color, one of them thus has 3.41 or more (the square root of 11.64). The map itself keeps the usual ring, because that ring is on the header.
+
 ### 6. Fonts
 
 | Package (pin) | Files | woff2 | License |
@@ -224,6 +231,15 @@ Same rule as BAD-48: the newest version that is 7 days old or more, pinned exact
 
 The present tests stay as they are. If a present test fails, correct the code, not the test.
 
+### 12. Differences from the guide
+
+| Guide | Here | Reason |
+| --- | --- | --- |
+| Default corner of 12 pixels | Absent | No part uses it. Each part has a corner with a name. BAD-50 can add it with its first user. |
+| `tabular-nums` | Absent | Dates, report age and distances use Source Code Pro. All its digits have the same width, so the class changes nothing. The other numbers are not in columns. |
+| Distances in feet or miles | Kilometers | The unit is content, and this change keeps the text. See the follow-up list. |
+| Page margin of 20 pixels on a phone | 16 pixels | The container and the section distances are in BAD-50. |
+
 ## Faults that the validator must seed
 
 Seed one fault at a time, run the command, and restore the file. Each command must fail.
@@ -265,4 +281,5 @@ Seed one fault at a time, run the command, and restore the file. Each command mu
 - The word "ParkScout" in the copied list, and the year 2022 in the footer.
 - Filter chips, tabs and the park details dialog of the mockups (BAD-50).
 - Dark map tiles.
+- The unit of the distances: the guide asks for feet or miles.
 - Font preload, if a measurement shows that text moves.
