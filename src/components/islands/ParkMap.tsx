@@ -67,7 +67,10 @@ function Markers({ parks, selected, onSelect }: Props) {
 
     if ("cluster" in properties) {
       const { cluster_id: id, point_count: count } = properties;
-      const divide = () => map.setView(position, Math.min(index.getClusterExpansionZoom(id), MAX_ZOOM));
+      const divide = () => {
+        map.getContainer().focus(); // The cluster with the focus goes off the page
+        map.setView(position, Math.min(index.getClusterExpansionZoom(id), MAX_ZOOM));
+      };
       return (
         <Marker
           key={`cluster-${id}-${count}`}
@@ -76,11 +79,7 @@ function Markers({ parks, selected, onSelect }: Props) {
           title={`${count} parks`}
           eventHandlers={{
             click: divide,
-            keydown: onPress(() => {
-              // The cluster with the focus goes off the page
-              map.getContainer().focus();
-              divide();
-            }),
+            keydown: onPress(divide),
           }}
         />
       );

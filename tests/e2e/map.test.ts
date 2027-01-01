@@ -632,3 +632,11 @@ test.describe("window that becomes smaller or larger than 1024 pixels", () => {
     await expect(page.getByLabel("Search")).toHaveValue("park");
   });
 });
+
+test("gives the focus to the map after a click on a cluster", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/parks/");
+  await clusters(page).click();
+  await expect(clusters(page).filter({ hasText: "3" })).toHaveCount(0);
+  await expect(page.locator(".leaflet-container")).toBeFocused();
+});
