@@ -28,4 +28,4 @@ One PR. Groups 1 to 4 are in sequence. No task deploys, or sends a request to Re
 - [x] 4.2 Compare the sizes and the island count with the limits in the spec. Verify: the commands in the spec.
 - [x] 4.3 Change the styling line in `README.md` (theme file and `src/components/ui/`). Verify: the paths exist.
 - [x] 4.4 Take the screenshots of 1.1 again and compare them with the guide. Verify: 48 files, and a list of visible differences for the PR.
-- [ ] 4.5 Run `pnpm verify` on a clean copy. Verify: exit code 0, and `git diff --stat main -- content worker public tests/baseline scripts` is empty.
+- [x] 4.5 Run `pnpm verify` on a clean copy. Verify: exit code 0, and `git diff --stat main -- content worker public tests/baseline scripts` is empty.
