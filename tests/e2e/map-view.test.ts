@@ -66,8 +66,9 @@ async function dragAway(page: Page) {
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x, map.y + 20, { steps: 5 });
+    await page.waitForTimeout(200); // Without it, the map continues to move after the drag, for some seconds
     await page.mouse.up();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(100);
   }
   await expect(page.locator(".leaflet-marker-icon")).toHaveCount(0);
 }
@@ -140,9 +141,6 @@ for (const width of [390, 1280]) {
       await page.goto("/parks/?q=park");
       await expectAllVisible(page, 4);
       await dragAway(page);
-      // The map continues to move after a fast drag
-      await expect(page.locator(".leaflet-map-pane")).not.toHaveClass(/leaflet-pan-anim/);
-      await page.waitForTimeout(100);
       await watch(page);
       await page.waitForTimeout(300);
       expect((await moves(page)).moved).toBe(false);
