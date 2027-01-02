@@ -17,5 +17,14 @@ export default defineConfig({
       hastPlugins: [headingIds, largeText],
     }),
   },
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [
+      tailwindcss(),
+      {
+        // The mode of the command. `import.meta.env.MODE` can come from the shell or from `.env`.
+        name: "newsletter",
+        config: (_, { mode }) => ({ define: { __NEWSLETTER__: JSON.stringify(mode !== "preview") } }),
+      },
+    ],
+  },
 });
