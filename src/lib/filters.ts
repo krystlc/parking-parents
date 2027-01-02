@@ -44,7 +44,7 @@ const flag = z
 
 /** The keys are the names in the query string. An incorrect value is the same as no value. */
 const filterSchema = z.object({
-  q: z.string().catch(""), // Text in the name or street
+  q: z.string(), // Text in the name or street
   c: z.string().catch(""), // City
   f: flag, // Fenced
   s: flag, // Shade
@@ -56,13 +56,16 @@ export type ParkFilters = z.infer<typeof filterSchema>;
 
 export const DEFAULT_FILTERS: ParkFilters = { q: "", c: "", f: false, s: false, r: false, t: undefined };
 
+/** The search text without white space at its ends, and with one space between its words. The home page does the same. */
+const searchText = (text: string) => text.trim().replace(/\s+/g, " ");
+
 /** The content decides which cities are correct values. */
 export function parseFilters(query: string, cities: readonly string[]): ParkFilters {
   const params = new URLSearchParams(query);
   const city = params.get("c");
   // `get` gives the first value when a name is there more than one time
   return filterSchema.parse({
-    q: params.get("q"),
+    q: searchText(params.get("q") ?? ""),
     c: cities.find((name) => name === city),
     f: params.get("f"),
     s: params.get("s"),
@@ -74,7 +77,8 @@ export function parseFilters(query: string, cities: readonly string[]): ParkFilt
 /** The query string with only the active filters, or an empty text. */
 export function filterQuery(filters: ParkFilters): string {
   const params = new URLSearchParams();
-  if (filters.q) params.set("q", filters.q);
+  const text = searchText(filters.q);
+  if (text) params.set("q", text);
   if (filters.c) params.set("c", filters.c);
   for (const { name } of FLAGS) if (filters[name]) params.set(name, "true");
   if (filters.t) params.set("t", filters.t);
@@ -87,11 +91,11 @@ export const filterNames = ({ q, c, t, ...flags }: ParkFilters): string[] => [
   ...(c ? [c] : []),
   ...FLAGS.filter(({ name }) => flags[name]).map(({ label }) => label),
   ...SURFACES.filter(({ value }) => value === t).map(({ label }) => label),
-  ...(q ? [`Search: ${q}`] : []),
+  ...(searchText(q) ? [`Search: ${searchText(q)}`] : []),
 ];
 
 export function matchesFilters(park: MapPark, filters: ParkFilters): boolean {
-  const text = filters.q.toLowerCase();
+  const text = searchText(filters.q).toLowerCase();
   return (
     (!text || park.title.toLowerCase().includes(text) || park.street.toLowerCase().includes(text)) &&
     (!filters.c || park.city === filters.c) &&

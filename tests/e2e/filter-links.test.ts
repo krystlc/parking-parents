@@ -23,6 +23,8 @@ test.describe("the two pages", () => {
     ["?t=rubber", 0],
     ["?q=HIGHLAND", 1],
     ["?q=park&c=Tampa&f=true", 2],
+    ["?q=++Cross+%0A++Creek%09", 1],
+    ["?q=+%0A+", 5],
   ] as const) {
     test(`give the same parks for "${query}"`, async ({ page }) => {
       await page.goto(`/${query}`);
@@ -46,6 +48,33 @@ test.describe("the two pages", () => {
       await expect(page).toHaveURL(path);
       await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
     }
+  });
+
+  test("write the search text without white space at its ends", async ({ page }) => {
+    for (const path of ["/", "/parks/"]) {
+      await page.goto(`${path}?q=++Cross+%0A++Creek%09`);
+      await expect(page).toHaveURL(`${path}?q=Cross+Creek`);
+      await page.goto(`${path}?q=+%0A+`);
+      await expect(page).toHaveURL(path);
+      await expect(page.getByRole("button", { name: "Share this list" })).toHaveAttribute("data-share", "Parks");
+      await expect(page.getByRole("checkbox", { name: /^Search/ })).toHaveCount(0);
+    }
+  });
+
+  test("keep a space in the field while a person types", async ({ page }) => {
+    await page.goto("/parks/");
+    const search = page.getByLabel("Search");
+    await search.pressSequentially(" ");
+    await expect(search).toHaveValue(" ");
+    await expect(status(page)).toHaveText("5 of 5 parks");
+    await expect(page).toHaveURL("/parks/");
+    await search.pressSequentially("cross ");
+    await expect(search).toHaveValue(" cross ");
+    await expect(status(page)).toHaveText("1 of 5 parks");
+    await search.pressSequentially(" creek");
+    await expect(search).toHaveValue(" cross  creek");
+    await expect(status(page)).toHaveText("1 of 5 parks");
+    await expect(page).toHaveURL("/parks/?q=cross+creek");
   });
 
   test("store nothing", async ({ page }) => {

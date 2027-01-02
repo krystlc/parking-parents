@@ -98,8 +98,9 @@ const legend = "mb-2 font-mono text-mono-sm uppercase text-primary";
     const params = new URLSearchParams(location.search);
     for (const input of inputs) {
       const label = input.labels![0]!;
-      const value = params.get(input.name) ?? "";
+      let value = params.get(input.name) ?? "";
       if (input.name === "q") {
+        value = value.trim().replace(/\s+/g, " "); // The map page does the same
         input.value = value;
         label.querySelector("span")!.textContent = `Search: ${value}`;
       }

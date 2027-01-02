@@ -28,6 +28,18 @@ describe("filters", () => {
     expect(find({ t: "paved" })).toHaveLength(5);
   });
 
+  it.each(["  highland ", "highland \n recreation", "\thighland  recreation\n"])("ignores the extra white space of %j", (q) => {
+    expect(find({ q })).toEqual(["highland-recreation-complex"]);
+  });
+
+  it("has no filter with only spaces", () => {
+    const filters = { ...DEFAULT_FILTERS, q: " \n " };
+    expect(find(filters)).toHaveLength(5);
+    expect(filterQuery(filters)).toBe("");
+    expect(filterNames(filters)).toEqual([]);
+    expect(parseFilters("q=+%0A+", CITIES)).toEqual(DEFAULT_FILTERS);
+  });
+
   it("filters by city", () => {
     expect(find({ c: "Tampa" })).toEqual(["cross-creek-park", "flatwoods-park", "julian-b-lane-park"]);
     const near = parks.map((park) => ({ ...park, city: "Tampa Heights" }));
