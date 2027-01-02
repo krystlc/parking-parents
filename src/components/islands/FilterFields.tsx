@@ -29,10 +29,11 @@ export default function FilterFields({ filters, cities, onChange }: FilterProps)
       </div>
 
       <div className="relative">
-        {/* The arrow of the browser is on the round border */}
+        {/* The arrow of the browser is on the round border. The distances and the arrow do not become larger with large
+            text, so that the name of the city has space. */}
         <select
           aria-label="City"
-          className={`${field} appearance-none ps-4 pe-10`}
+          className={`${field} appearance-none ps-[16px] pe-[36px]`}
           value={filters.c}
           onChange={(event) => onChange({ ...filters, c: event.target.value })}
         >
@@ -41,7 +42,7 @@ export default function FilterFields({ filters, cities, onChange }: FilterProps)
             <option key={city}>{city}</option>
           ))}
         </select>
-        <ChevronDown className="pointer-events-none absolute inset-y-0 end-3 my-auto size-5 text-on-surface-variant" />
+        <ChevronDown className="pointer-events-none absolute inset-y-0 end-[12px] my-auto size-[20px] text-on-surface-variant" />
       </div>
 
       <fieldset className="space-y-1">

@@ -196,3 +196,32 @@ for (const text of ["100%", "200%"]) {
     });
   }
 }
+
+for (const width of [320, 1024, 1280, 1440]) {
+  test(`shows the full name of each city in the City field with large text at ${width} pixels`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/parks/?c=Thonotosassa");
+    await page.addStyleTag({ content: "html { font-size: 200% }" });
+    await page.evaluate(() => document.fonts.ready);
+    if (width < 1024) await page.getByRole("button", { name: /^Filter/ }).click();
+    const sizes = await page.getByRole("combobox", { name: "City" }).evaluate((field: HTMLSelectElement) => {
+      // The browser cuts the text of a `select`, and `scrollWidth` does not show it
+      const { font, letterSpacing, paddingLeft, paddingRight } = getComputedStyle(field);
+      const copy = document.body.appendChild(document.createElement("span"));
+      Object.assign(copy.style, { font, letterSpacing, position: "absolute", whiteSpace: "nowrap" });
+      const names = [...field.options].map(({ text }) => {
+        copy.textContent = text;
+        return { text, needed: copy.getBoundingClientRect().width };
+      });
+      const end = field.getBoundingClientRect().right - parseFloat(paddingRight);
+      return {
+        names,
+        space: field.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight),
+        arrow: field.parentElement!.querySelector("svg")!.getBoundingClientRect().left - end,
+      };
+    });
+    expect(sizes.names).toHaveLength(4);
+    for (const { text, needed } of sizes.names) expect.soft(needed, text).toBeLessThanOrEqual(sizes.space);
+    expect(sizes.arrow).toBeGreaterThanOrEqual(0);
+  });
+}
