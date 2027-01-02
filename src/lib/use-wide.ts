@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 // The breakpoint `lg` of Tailwind: from this width, the page has a rail
 const query = () => matchMedia("(min-width: 64rem)");
 
-const controls = "input, button";
+const controls = "input, select, button";
 const nameOf = (control: HTMLElement) =>
   control.getAttribute("aria-label") ?? (control as HTMLInputElement).labels?.[0]?.textContent ?? control.textContent;
 

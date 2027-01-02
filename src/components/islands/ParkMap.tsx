@@ -8,13 +8,14 @@ import {
 } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import markerShadow from "leaflet/dist/images/marker-shadow.png?url";
-import { useEffect, useMemo, useState, type Ref } from "react";
+import { useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import selectedPin from "../../assets/park-pin-selected.svg?url";
 import pin from "../../assets/park-pin.svg?url";
 import { createClusterIndex } from "../../lib/clusters.ts";
 import { isInArea, type Area, type MapPark } from "../../lib/filters.ts";
 import { PIN_SIZE } from "../../lib/pan-to-pin.ts";
+import { EDGE, showPins } from "../../lib/show-pins.ts";
 
 const TAMPA: LatLngTuple = [27.9506, -82.4572];
 const MAX_ZOOM = 18;
@@ -99,12 +100,38 @@ function Markers({ parks, selected, onSelect }: Props) {
   });
 }
 
-/** Without a park to show, the map moves to the visitor when the visitor permits it. */
-function VisitorView() {
+/** After a change of the filters, the map shows all matching parks. A move by the visitor does not change `parks`. */
+function MatchingView({ parks }: { parks: MapPark[] }) {
   const map = useMap();
   useEffect(() => {
+    if (parks.length === 0) return;
+    const { classList } = map.getPane("mapPane")!;
+    const show = () => {
+      // A move to the parks of the last filters can be active. Without one, `stop` would change the center a little.
+      if (classList.contains("leaflet-pan-anim")) map.stop();
+      showPins(map, parks.map(({ coordinates }) => [...coordinates]));
+    };
+    // During the animation of a zoom, Leaflet ignores a new view
+    if (classList.contains("leaflet-zoom-anim")) map.once("moveend", show);
+    else show();
+    return () => void map.off("moveend", show);
+  }, [map, parks]);
+  return null;
+}
+
+/** Without a park to show at the start, the map moves to the visitor when the visitor permits it. */
+function VisitorView({ parks }: { parks: MapPark[] }) {
+  const map = useMap();
+  const isOver = useRef(false);
+  useEffect(() => {
+    if (parks.length > 0) isOver.current = true;
+  }, [parks]);
+  useEffect(() => {
     navigator.geolocation?.getCurrentPosition(
-      ({ coords }) => map.setView([coords.latitude, coords.longitude], 13),
+      ({ coords }) => {
+        // The answer can come after a change of the filters. Then the map shows the parks.
+        if (!isOver.current) map.setView([coords.latitude, coords.longitude], 13);
+      },
       () => {}, // The map stays on Tampa
     );
   }, [map]);
@@ -112,11 +139,11 @@ function VisitorView() {
 }
 
 export default function ParkMap({ ref, ...props }: Props & { ref: Ref<LeafletMap> }) {
-  // Only the first view fits the parks. A change of the filters does not move the map.
+  // Only for the first view. `MatchingView` moves the map after a change of the filters.
   const [start] = useState(() => props.parks.map((park): LatLngTuple => [...park.coordinates]));
   const view =
     start.length > 0
-      ? { bounds: start, boundsOptions: { padding: [50, 50] as [number, number] } }
+      ? { bounds: start, boundsOptions: { padding: [EDGE, EDGE] as [number, number] } }
       : { center: TAMPA, zoom: 12 };
 
   return (
@@ -126,7 +153,8 @@ export default function ParkMap({ ref, ...props }: Props & { ref: Ref<LeafletMap
         attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a>'
       />
       <Markers {...props} />
-      {start.length === 0 && <VisitorView />}
+      <MatchingView parks={props.parks} />
+      {start.length === 0 && <VisitorView parks={props.parks} />}
     </MapContainer>
   );
 }

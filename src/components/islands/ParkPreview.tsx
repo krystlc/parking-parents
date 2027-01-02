@@ -1,6 +1,6 @@
 import type { Map as LeafletMap } from "leaflet";
 import { ArrowRight } from "lucide-react";
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import type { MapPark } from "../../lib/filters.ts";
 import { panToPin } from "../../lib/pan-to-pin.ts";
 import { badgeVariants } from "../ui/badge.ts";
@@ -12,6 +12,8 @@ interface Props {
   onClose: () => void;
   /** The last selected park. It stays while the panel closes. */
   park: MapPark | undefined;
+  /** The park matches the filters, so the map has a pin for it. */
+  hasPin: boolean;
   /** The marker that opened the preview. It gets the focus back. */
   marker: HTMLElement | undefined;
   map: RefObject<LeafletMap | null>;
@@ -19,7 +21,7 @@ interface Props {
   wide: boolean;
 }
 
-export default function ParkPreview({ open, onClose, park, marker, map, wide }: Props) {
+export default function ParkPreview({ open, onClose, park, hasPin, marker, map, wide }: Props) {
   const isOpen = useRef(open);
   useEffect(() => {
     isOpen.current = open;
@@ -45,14 +47,19 @@ export default function ParkPreview({ open, onClose, park, marker, map, wide }: 
           else map.current?.getContainer().focus();
         }}
       >
-        {park && <Details park={park} map={map} />}
+        {park && <Details park={park} hasPin={hasPin} map={map} />}
       </SheetContent>
     </Sheet>
   );
 }
 
-function Details({ park, map }: { park: MapPark; map: Props["map"] }) {
+function Details({ park, hasPin, map }: { park: MapPark; hasPin: boolean; map: Props["map"] }) {
   const root = useRef<HTMLDivElement>(null);
+  const pinIsThere = useRef(hasPin);
+  // Before the effect that moves the map to the matching parks
+  useLayoutEffect(() => {
+    pinIsThere.current = hasPin;
+  }, [hasPin]);
 
   useEffect(() => {
     const panel = root.current!.closest<HTMLElement>("[role=dialog]")!;
@@ -60,13 +67,15 @@ function Details({ park, map }: { park: MapPark; map: Props["map"] }) {
     if (!panel.contains(document.activeElement)) panel.focus();
 
     const leaflet = map.current!;
-    const keepPin = () => panToPin(leaflet, [...park.coordinates], panel);
+    // Without a pin, a move would only hide the pins of the matching parks
+    const keep = (animate: boolean) => pinIsThere.current && panToPin(leaflet, [...park.coordinates], panel, animate);
+    const keepPin = () => keep(true);
     // The observer also calls the function one time at the start
     const observer = new ResizeObserver(keepPin);
     observer.observe(panel);
     observer.observe(leaflet.getContainer());
     // Without an animation, so that the pin with the focus is never off the page
-    const afterZoom = () => panToPin(leaflet, [...park.coordinates], panel, false);
+    const afterZoom = () => keep(false);
     leaflet.on("zoomend", afterZoom);
     return () => {
       observer.disconnect();

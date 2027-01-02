@@ -167,3 +167,61 @@ for (const [path, name] of [
     await expect.poll(() => region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
   });
 }
+
+for (const text of ["100%", "200%"]) {
+  for (const path of [`/?q=${"abcdefgh".repeat(5)}&t=paved`, "/parks/?c=Thonotosassa&r=true"]) {
+    test(`shows all of the filters of ${path} at 320 pixels with a text size of ${text}`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      await page.goto(path);
+      await page.addStyleTag({ content: `html { font-size: ${text} }` });
+      await page.evaluate(() => document.fonts.ready);
+      const isMap = path.startsWith("/parks/");
+      if (isMap) await page.getByRole("button", { name: /^Filter/ }).click();
+      const filters = isMap ? page.getByRole("dialog") : page.locator("[data-park-filter]");
+      const share = filters.getByRole("button", { name: "Share this list" });
+      await share.scrollIntoViewIfNeeded();
+      await expect(share).toBeInViewport({ ratio: 1 });
+      const pageWidth = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
+      expect.soft(pageWidth).toBeLessThanOrEqual(320);
+      expect.soft(await filters.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+      expect.soft(await cutText(page)).toEqual([]);
+      // The result of a copy is the longest text of the button
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, "share", { value: undefined });
+        Object.defineProperty(navigator, "clipboard", { value: undefined });
+      });
+      await share.click();
+      await expect(filters.getByText("Copy the link from the address bar")).toBeVisible();
+      expect.soft(await cutText(page)).toEqual([]);
+    });
+  }
+}
+
+for (const width of [320, 1024, 1280, 1440]) {
+  test(`shows the full name of each city in the City field with large text at ${width} pixels`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/parks/?c=Thonotosassa");
+    await page.addStyleTag({ content: "html { font-size: 200% }" });
+    await page.evaluate(() => document.fonts.ready);
+    if (width < 1024) await page.getByRole("button", { name: /^Filter/ }).click();
+    const sizes = await page.getByRole("combobox", { name: "City" }).evaluate((field: HTMLSelectElement) => {
+      // The browser cuts the text of a `select`, and `scrollWidth` does not show it
+      const { font, letterSpacing, paddingLeft, paddingRight } = getComputedStyle(field);
+      const copy = document.body.appendChild(document.createElement("span"));
+      Object.assign(copy.style, { font, letterSpacing, position: "absolute", whiteSpace: "nowrap" });
+      const names = [...field.options].map(({ text }) => {
+        copy.textContent = text;
+        return { text, needed: copy.getBoundingClientRect().width };
+      });
+      const end = field.getBoundingClientRect().right - parseFloat(paddingRight);
+      return {
+        names,
+        space: field.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight),
+        arrow: field.parentElement!.querySelector("svg")!.getBoundingClientRect().left - end,
+      };
+    });
+    expect(sizes.names).toHaveLength(4);
+    for (const { text, needed } of sizes.names) expect.soft(needed, text).toBeLessThanOrEqual(sizes.space);
+    expect(sizes.arrow).toBeGreaterThanOrEqual(0);
+  });
+}
