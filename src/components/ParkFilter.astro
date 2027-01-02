@@ -1,5 +1,8 @@
 ---
-import { Check, Fence, TreeDeciduous, Toilet } from "@lucide/astro";
+import { Check, Fence, Search, Share2, Toilet, TrainTrack, TreeDeciduous } from "@lucide/astro";
+import { FLAGS, SURFACES } from "../lib/filters.ts";
+import ShareScript from "./ShareScript.astro";
+import { buttonVariants } from "./ui/button.tsx";
 import { optionVariants } from "./ui/option.ts";
 
 interface Props {
@@ -9,10 +12,13 @@ interface Props {
 }
 const { cities, total } = Astro.props;
 
-const mustHaves = [
-  { label: "Fully Fenced-In", name: "fenced", Icon: Fence },
-  { label: "Shaded Play Area", name: "shade", Icon: TreeDeciduous },
-  { label: "Restrooms", name: "restrooms", Icon: Toilet },
+const icons = { f: Fence, s: TreeDeciduous, r: Toilet };
+// `name` is the key in the address, and `fact` is the data of the card. The page shows a chip with `hidden` only when the
+// address has its filter.
+const chips = [
+  ...FLAGS.map(({ label, name, fact }) => ({ label, name, fact, value: "true", Icon: icons[name], hidden: false })),
+  ...SURFACES.map(({ label, value }) => ({ label, name: "t", fact: "terrain", value, Icon: TrainTrack, hidden: true })),
+  { label: "", name: "q", fact: "text", value: "", Icon: Search, hidden: true },
 ];
 const legend = "mb-2 font-mono text-mono-sm uppercase text-primary";
 ---
@@ -26,7 +32,7 @@ const legend = "mb-2 font-mono text-mono-sm uppercase text-primary";
       {
         ["", ...cities].map((city) => (
           <label class={optionVariants({ variant: "tab" })}>
-            <input type="radio" name="city" value={city} checked={!city} class="sr-only" />
+            <input type="radio" name="c" value={city} data-fact="city" checked={!city} class="sr-only" />
             {city || "All"}
             <Check class="hidden size-4 shrink-0 group-has-checked:block" />
           </label>
@@ -38,34 +44,76 @@ const legend = "mb-2 font-mono text-mono-sm uppercase text-primary";
     <legend class={legend}>Must-haves</legend>
     <div class="flex flex-wrap gap-1">
       {
-        mustHaves.map(({ label, name, Icon }) => (
-          <label class={optionVariants({ variant: "chip" })}>
-            <input type="checkbox" value={name} class="sr-only" />
+        chips.map(({ label, name, fact, value, Icon, hidden }) => (
+          <label class={optionVariants({ variant: "chip" })} hidden={hidden}>
+            <input type="checkbox" name={name} value={value} data-fact={fact} class="sr-only" />
             <Icon class="size-4 shrink-0 group-has-checked:hidden" />
             <Check class="hidden size-4 shrink-0 group-has-checked:block" />
-            {label}
+            <span class="min-w-0 wrap-anywhere">{label}</span>
           </label>
         ))
       }
     </div>
   </fieldset>
-  <p role="status" class="font-mono text-mono-sm text-on-surface-variant">{total} of {total} parks</p>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <p role="status" class="font-mono text-mono-sm text-on-surface-variant">{total} of {total} parks</p>
+    <button type="button" class={buttonVariants({ variant: "outline", size: "sm" })} data-share="Parks">
+      <Share2 class="size-4 shrink-0" />
+      <span aria-live="polite">Share this list</span>
+    </button>
+  </div>
 </div>
+<ShareScript />
 
+{/* This script imports nothing: a module that the map page also uses becomes a file of its own. */}
 <script>
   const filter = document.querySelector<HTMLElement>("[data-park-filter]")!;
+  const inputs = [...filter.querySelectorAll("input")];
   const cards = [...document.querySelectorAll<HTMLElement>("[data-city]")];
 
+  /** Shows the parks of the active inputs, and writes the filters to the address and to the links to the map. */
   const update = () => {
-    const [city, ...mustHaves] = [...filter.querySelectorAll<HTMLInputElement>(":checked")].map(({ value }) => value);
+    const active = inputs.filter(({ checked, value }) => checked && value);
     for (const card of cards) {
-      card.hidden = !((!city || card.dataset.city === city) && mustHaves.every((name) => name in card.dataset));
+      card.hidden = !active.every(({ value, dataset: { fact } }) =>
+        card.dataset[fact!]
+          ?.split("|")
+          .some((part) => (fact === "text" ? part.includes(value.toLowerCase()) : part === value)),
+      );
     }
     const visible = cards.filter((card) => !card.hidden).length;
     filter.querySelector("[role=status]")!.textContent = `${visible} of ${cards.length} parks`;
+
+    const query = active.length ? `?${new URLSearchParams(active.map(({ name, value }) => [name, value]))}` : "";
+    history.replaceState(history.state, "", location.pathname + query);
+    for (const link of document.links) {
+      if (link.origin === location.origin && link.pathname === "/parks/") link.href = `/parks/${query}`;
+    }
+    const names = active.map((input) => input.labels![0]!.textContent.trim());
+    filter.querySelector<HTMLElement>("[data-share]")!.dataset.share = ["Parks", ...names].join(" · ");
+  };
+
+  /** Sets the inputs from the address. */
+  const read = () => {
+    const params = new URLSearchParams(location.search);
+    for (const input of inputs) {
+      const label = input.labels![0]!;
+      let value = params.get(input.name) ?? "";
+      if (input.name === "q") {
+        value = value.trim().replace(/\s+/g, " "); // The map page does the same
+        input.value = value;
+        label.querySelector("span")!.textContent = `Search: ${value}`;
+      }
+      // "All" is the first city and has no value. A correct city then replaces it.
+      input.checked = input.value ? input.value === value : input.type === "radio";
+      // A chip that the visitor switches off stays until the next load, so that it keeps the focus
+      if (input.checked) label.hidden = false;
+    }
+    update();
   };
 
   filter.addEventListener("change", update);
-  // After a reload or Back, a browser can restore the inputs. It does this before `pageshow`, and sends no `change`.
-  addEventListener("pageshow", update);
+  // After a reload or Back, a browser can restore different inputs. It does this before `pageshow`. The address wins.
+  addEventListener("pageshow", read);
+  read();
 </script>

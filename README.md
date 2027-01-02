@@ -114,6 +114,8 @@ A merge does not deploy the Worker. [`docs/cutover.md`](docs/cutover.md) has the
 pnpm deploy:dry
 ```
 
+A second Worker can show the site at a test address, without the newsletter. `pnpm build:preview` makes its files in `dist-preview/`, and `pnpm deploy:dry` also packages it. [The preview steps](docs/cutover.md#preview-at-a-test-address) have the deploy (`pnpm deploy:preview`), the update and the removal (`pnpm delete:preview`).
+
 ## Checks
 
 Run all checks before you open a pull request:
@@ -129,6 +131,7 @@ This command runs these checks in sequence, and stops at the first failure:
 | `pnpm check` | Types of the site and the Worker |
 | `pnpm test` | Unit and component tests |
 | `pnpm build` | Content rules and build |
+| `pnpm build:preview` | Build of [the preview](docs/cutover.md#preview-at-a-test-address), without the newsletter |
 | `pnpm check:baseline` | URLs, metadata, heading ids, links, sitemap and share images, compared with `tests/baseline` |
-| `pnpm test:e2e` | Browser tests against the local Worker with the files in `dist/` |
-| `pnpm deploy:dry` | Package of the Worker, without a deploy |
+| `pnpm test:e2e` | Browser tests against the local Worker with the files in `dist/`, and against the local preview with the files in `dist-preview/` |
+| `pnpm deploy:dry` | Package of the Worker and of the preview, without a deploy |

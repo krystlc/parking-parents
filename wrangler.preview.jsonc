@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The test address: static files only, without the newsletter. The site itself is in wrangler.jsonc.
+  "name": "parking-parents-preview",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  "workers_dev": true,
+  // No extra addresses for old versions
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist-preview",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

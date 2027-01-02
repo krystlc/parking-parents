@@ -17,12 +17,14 @@ const { park, reports, featured = false } = Astro.props;
 const { title, description, address, fenced, shade, restrooms, terrain, parking } = park.data;
 const latest = reports[0];
 const Title = featured ? "h2" : "h3";
-// The home filter reads these values
+// The home filter reads these values. `|` separates the values of one fact.
 const filterData = !featured && {
   "data-city": address.city,
   "data-fenced": fenced || undefined,
   "data-shade": shade || undefined,
   "data-restrooms": restrooms || undefined,
+  "data-terrain": terrain.join("|"),
+  "data-text": `${title}|${address.street}`.toLowerCase(),
 };
 ---
 

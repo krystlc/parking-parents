@@ -8,6 +8,9 @@ interface Props {
   rail: boolean;
 }
 const { rail } = Astro.props;
+// The preview has no API, so a signup there always fails
+declare const __NEWSLETTER__: boolean; // From astro.config.ts
+const signup = __NEWSLETTER__;
 
 const items = [
   { label: "Blog", href: "/blog/" },
@@ -23,11 +26,15 @@ const link = "hover:text-on-surface transition-colors aria-[current=page]:text-p
     rail ? [railPart, "flex flex-col gap-8 py-6 max-lg:border-t lg:justify-between"] : [container, "py-12"],
   ]}
 >
-  <Card tone="petal" class:list={[rail ? "p-4" : "p-6 sm:p-8"]}>
-    <NewsletterForm client:visible />
-  </Card>
+  {
+    signup && (
+      <Card tone="petal" class:list={[rail ? "p-4" : "p-6 sm:p-8"]}>
+        <NewsletterForm client:visible />
+      </Card>
+    )
+  }
 
-  <div class:list={[!rail && "mt-12"]}>
+  <div class:list={[!rail && signup && "mt-12"]}>
     <div class:list={["grid grid-cols-1 gap-6", !rail && "md:grid-cols-2 md:gap-32"]}>
       <div>
         <p class:list={[!rail && "md:text-body-lg"]}>

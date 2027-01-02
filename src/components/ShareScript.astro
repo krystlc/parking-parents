@@ -1,0 +1,31 @@
+---
+// The click on "Share this list", for the home page and for the map page. A button has the text for the share sheet in
+// `data-share`, and shows the result in its element with `aria-live`.
+---
+
+<script>
+  const NAME = "Share this list";
+  let timer: ReturnType<typeof setTimeout>;
+
+  document.addEventListener("click", async ({ target }) => {
+    const button = (target as Element).closest<HTMLElement>("[data-share]");
+    if (!button) return;
+    const url = location.href;
+    try {
+      // Without a share sheet, this is a `TypeError`
+      return await navigator.share({ title: document.title, text: button.dataset.share, url });
+    } catch (error) {
+      // The person closed the share sheet, or it is still open from the last click
+      if (["AbortError", "InvalidStateError"].includes((error as Error).name)) return;
+    }
+    const label = button.querySelector("[aria-live]")!;
+    try {
+      await navigator.clipboard.writeText(url);
+      label.textContent = "Link copied";
+    } catch {
+      label.textContent = "Copy the link from the address bar";
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => (label.textContent = NAME), 3000);
+  });
+</script>
