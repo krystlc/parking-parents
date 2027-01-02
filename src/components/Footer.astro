@@ -9,7 +9,8 @@ interface Props {
 }
 const { rail } = Astro.props;
 // The preview has no API, so a signup there always fails
-const signup = import.meta.env.MODE !== "preview";
+declare const __NEWSLETTER__: boolean; // From astro.config.ts
+const signup = __NEWSLETTER__;
 
 const items = [
   { label: "Blog", href: "/blog/" },

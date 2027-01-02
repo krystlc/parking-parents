@@ -213,6 +213,9 @@ for (const file of htmlFiles) {
   const html = readFileSync(join(DIST, file), "utf8");
   checkImages(path, html);
   checkLinks(path, html);
+  const forms = html.split('id="email"').length - 1;
+  const expected = path === "/parks/" ? 0 : 1;
+  if (forms !== expected) errors.push(`${path} has ${forms} newsletter forms, not ${expected}`);
 }
 checkSitemap(routes.filter((route) => route.endsWith("/")));
 
