@@ -16,6 +16,8 @@
     "check:baseline": "node scripts/check-baseline.ts",
     "test:e2e": "playwright test",
     "deploy:dry": "wrangler deploy --dry-run && wrangler deploy --dry-run --config wrangler.preview.jsonc",
+    "deploy:preview": "node scripts/preview.ts deploy",
+    "delete:preview": "node scripts/preview.ts delete",
     "verify": "pnpm check && pnpm test && pnpm build && pnpm build:preview && pnpm check:baseline && pnpm test:e2e && pnpm deploy:dry"
   },
   "dependencies": {
