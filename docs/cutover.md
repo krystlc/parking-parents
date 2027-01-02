@@ -4,6 +4,62 @@ This list moves `https://parkingparents.com` from the old host to the Cloudflare
 
 A person with access to the accounts does these steps. No script and no check in this repository makes a deploy.
 
+## Preview at a test address
+
+The preview is a second Worker, `parking-parents-preview`. It has the site without the newsletter. It does not use the domain, DNS or the old host. Each person with the address can open it. Do not write the address or the account name in this repository, which is public.
+
+1. In the Cloudflare dashboard, open "Workers & Pages" in the correct account, and look at the `workers.dev` subdomain. It is a part of the test address and applies to the full account. If there is none, select one now. If you do not, wrangler can register a name that you did not select.
+2. Get a clean copy of `main`. The last command must print nothing.
+
+   ```bash
+   git switch main
+   git pull --ff-only
+   pnpm install --frozen-lockfile
+   git status --short
+   ```
+
+3. Log in. A person must do this in a browser. Then make sure that the account is correct. If there is more than one account, set `CLOUDFLARE_ACCOUNT_ID` in the shell, and not in a file.
+
+   ```bash
+   pnpm exec wrangler login
+   pnpm exec wrangler whoami
+   ```
+
+4. Build and deploy. Always give `--config`: without it, the command is a deploy of the real site.
+
+   ```bash
+   pnpm build:preview
+   pnpm exec wrangler deploy --config wrangler.preview.jsonc
+   ```
+
+5. Check the address that the command prints. These commands only read.
+
+   ```bash
+   base=https://REPLACE-WITH-THE-TEST-ADDRESS
+   # 15 lines, and each starts with 200
+   while read -r route; do
+     curl -s -o /dev/null -w "%{http_code} $route\n" "$base$route"
+   done < tests/baseline/routes.txt
+   # x-robots-tag: noindex
+   curl -sI "$base/" | grep -i x-robots-tag
+   # 0
+   curl -s "$base/" | grep -c 'id="email"'
+   # 200: the live site did not change
+   curl -s -o /dev/null -w "%{http_code}\n" https://parkingparents.com/
+   ```
+
+   Then open the home page and the map on a phone. The map must show its streets.
+
+**Cost:** none. Cloudflare does not charge for static files, and the preview has no code. The free plan is sufficient.
+
+**Update:** a merge does not change the preview. After each merge, do steps 2, 4 and 5.
+
+**Remove:** do this after step 7 of the launch, or at any time. Without a terminal, wrangler does not wait for an answer and deletes immediately. Read the name in the command first.
+
+```bash
+pnpm exec wrangler delete --config wrangler.preview.jsonc
+```
+
 ## Before the merge
 
 Stop automatic publishing on the old host. If you do not, a merge to `main` can replace the live site. After you stop it, the live site stays on its last deploy.
@@ -12,7 +68,7 @@ Stop automatic publishing on the old host. If you do not, a merge to `main` can 
 
 1. Merge the PR. It has the site and the API.
 2. Record all present DNS values of the domain. The rollback needs them. Then select the Cloudflare account, and make sure that `parkingparents.com` is a zone in it. If it is not, this step moves the name servers: first copy all DNS records to the new zone, also those for email.
-3. Set the two secrets. Use a new Resend key with full access, because a key that can only send email gets status 401 for contacts. Delete the old key after the cutover.
+3. Set the two secrets. Use a new Resend key with full access, because a key that can only send email gets status 401 for contacts. Delete the old key after the cutover. The first command asks if it must make the Worker. Answer yes.
 
    ```bash
    pnpm exec wrangler secret put RESEND_API_KEY
@@ -34,10 +90,10 @@ Stop automatic publishing on the old host. If you do not, a merge to `main` can 
 5. Make one signup with an address that you control, two times. Check the contact in Resend. Check that the second signup shows "You're already on the list!". Nobody knows the real answer of Resend for a duplicate. If the message is different, correct the rule in `worker/newsletter.ts`.
 
    Then unsubscribe this contact in Resend, and make one more signup. Record the message, and record if the contact is subscribed again. If the result is not acceptable, correct the API before step 6.
-6. Add the custom domain to the Worker. Cloudflare refuses it while the name has a CNAME record, so delete that record first. A short interruption is possible. The redirects do not move with the domain:
+6. Add the custom domain to the Worker. Cloudflare refuses it while the name has a CNAME record, so delete that record first. A short interruption is possible. Add the domain to `parking-parents`, and not to `parking-parents-preview`, which has no newsletter. The redirects do not move with the domain:
    - For `www`, make a proxied DNS record and a redirect rule to `https://parkingparents.com`.
    - For `http`, set the zone to always use `https`.
-7. On the domain, check the 11 pages, `/sitemap.xml` and one old share image, for example `/_og/s/o_71oqtw.png`.
+7. On the domain, check the 11 pages, `/sitemap.xml` and one old share image, for example `/_og/s/o_71oqtw.png`. `curl -sI https://parkingparents.com/ | grep -i x-robots-tag` must print nothing. If it prints `noindex`, search engines remove the site.
 8. Send the sitemap again in the search console.
 9. After one week without problems, delete the site on the old host and its secrets.
 

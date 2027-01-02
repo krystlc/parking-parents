@@ -15,7 +15,7 @@ One PR. No task deploys, logs in to Cloudflare, or sends a request to Resend. St
 
 ## 3. Documents
 
-- [ ] 3.1 Change `docs/cutover.md` and `README.md` (decision 6). Verify: the repository has no account name and no real test address.
+- [x] 3.1 Change `docs/cutover.md` and `README.md` (decision 6). Verify: the repository has no account name and no real test address.
 
 ## 4. Checks
 
