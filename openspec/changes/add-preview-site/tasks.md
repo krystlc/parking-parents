@@ -4,8 +4,8 @@ One PR. No task deploys, logs in to Cloudflare, or sends a request to Resend. St
 
 ## 1. Preview
 
-- [ ] 1.1 Add `wrangler.preview.jsonc`, `build:preview`, the condition in `Footer.astro`, and the two ignore entries (decisions 1 and 2). Verify: `pnpm build && pnpm build:preview` pass, and the two commands of "Same site without the newsletter" in the spec.
-- [ ] 1.2 Add `public/_headers` (decision 3). Verify: the file is in `dist` and in `dist-preview`, and `pnpm check:baseline` passes.
+- [x] 1.1 Add `wrangler.preview.jsonc`, `build:preview`, the condition in `Footer.astro`, and the two ignore entries (decisions 1 and 2). Verify: `pnpm build && pnpm build:preview` pass, and the two commands of "Same site without the newsletter" in the spec.
+- [x] 1.2 Add `public/_headers` (decision 3). Verify: the file is in `dist` and in `dist-preview`, and `pnpm check:baseline` passes.
 
 ## 2. Tests
 

@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:preview": "astro build --mode preview --outDir dist-preview",
     "preview": "astro preview",
     "check": "astro check && wrangler types worker/worker-configuration.d.ts --check && tsc -p worker",
     "test": "TZ=UTC vitest run && TZ=America/New_York vitest run tests/unit/dates.test.ts",
