@@ -11,6 +11,14 @@ The home page and the map page SHALL use the same keys in the query string: `q` 
 - **WHEN** a browser test opens `/` and `/parks/` with each of these query strings: none, `?c=Tampa`, `?c=Tampa&r=true`, `?f=true&s=true`, `?r=true&t=paved`, `?t=rubber`, `?q=HIGHLAND`, `?q=park&c=Tampa&f=true`
 - **THEN** the text of the element with the role `status` is equal on the two pages, and the names of the visible cards are equal to the names of the pins when the map has no cluster
 
+#### Scenario: White space in the search
+- **WHEN** a browser test opens the two pages with `?q=++Cross+%0A++Creek%09`, and with `?q=+%0A+`
+- **THEN** the first shows "1 of 5 parks" and has `?q=Cross+Creek` in the address, and the second shows "5 of 5 parks" and has no filter. The search field keeps a space while a person types.
+
+#### Scenario: Street
+- **WHEN** a browser test opens the two pages with `?q=Bruce+B`, which is only in a street
+- **THEN** the two pages show Flatwoods Park
+
 #### Scenario: Incorrect values
 - **WHEN** a browser test opens `/?c=Lutz&f=1&t=grass` and `/parks/?c=Lutz&f=1&t=grass`
 - **THEN** each page shows "5 of 5 parks", no filter is active, and the address has no query string
@@ -103,6 +111,10 @@ The two pages SHALL have a button "Share this list". It SHALL open the share she
 - **WHEN** `navigator.share` rejects with an `AbortError`
 - **THEN** the text of the button does not change, and the page does not write to the clipboard
 
+#### Scenario: Second click
+- **WHEN** a person selects the button again while the share sheet is open, and `navigator.share` rejects with an `InvalidStateError`
+- **THEN** the text of the button does not change, and the page does not write to the clipboard
+
 #### Scenario: Copy is not possible
 - **WHEN** there is no `navigator.share`, and `navigator.clipboard.writeText` rejects
 - **THEN** the text is "Copy the link from the address bar", and "Link copied" was never there
@@ -128,6 +140,10 @@ The new controls SHALL have a name and a visible focus ring, and SHALL fit on a 
 #### Scenario: Small screen
 - **WHEN** a browser test opens `/?q=<a word of 40 letters>&t=paved`, and `/parks/?c=Thonotosassa&r=true` with the sheet open, at 320 pixels, with text sizes of 100% and 200%
 - **THEN** the page and the sheet are not wider than the screen, and the share button and the chips have no cut text
+
+#### Scenario: City names
+- **WHEN** a browser test opens the map with a text size of 200% at 320, 1024, 1280 and 1440 pixels
+- **THEN** the field "City" has space for the full name of each city
 
 #### Scenario: Focus ring
 - **WHEN** a person moves with Tab to the field "City", to each new chip and to the share button

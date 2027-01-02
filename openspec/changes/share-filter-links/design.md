@@ -118,6 +118,23 @@ If a present test fails, correct the code, not the test. **Only these lines chan
 
 New tests go into `filters.test.ts`, `home.test.ts` and `map.test.ts`, and a new `tests/e2e/filter-links.test.ts` has the tests that use the two pages. Add `/?q=<word of 40 letters>&t=paved` and `/parks/?c=Thonotosassa&r=true` to the width and text checks at 320 pixels, with 100% and 200% text.
 
+### 11. Corrections after the independent check
+
+**The map moves after a filter change.** The comment in `ParkMap.tsx` said that only the first view fits the parks. This came with the move to Astro, and no design gives a reason. With a filter for the city it is wrong: the map can say "3 of 5 parks" and show no pin. `panToPin` stays: it keeps the pin of an open preview visible.
+
+- `showPins` (`src/lib/show-pins.ts`) runs only when the filters change. First it examines each matching pin. If all are visible, it does nothing.
+- It uses the 50 pixels and the zoom limit of the first view. If a control or a panel then covers a pin, it uses the free area. The first view has the same correction.
+- A panel counts only when it leaves 120 x 120 pixels. The sheet of a phone leaves about 60 pixels. There, the map uses its full size, and the pins are visible after the sheet closes.
+- Leaflet ignores a new view during the animation of a zoom. The move then waits for `moveend`.
+- `panToPin` does nothing when the park of the preview has no pin. Without this, each zoom takes the map back to that park.
+- The position of the visitor, for a start without a park, can come late. After a filter change with a result, the map ignores it.
+
+**Share sheet.** `InvalidStateError` tells that a sheet is open. The script does nothing, as for `AbortError`. There is no variable for an open sheet: in a browser that never completes `share`, the button would stop working.
+
+**City field.** The distances at the sides and the arrow are in pixels. Large text makes only the name larger.
+
+**Search text.** The two pages remove white space at the ends and join it between words. The address, the chip and the number use this text. Only the field keeps the typed text.
+
 ## Questions for the owner
 
 1. Do the park pages and the field reports also get the share button? **Default: not in this change.** It is a small next ticket with the same script.
@@ -149,6 +166,25 @@ Seed one fault at a time, run the command, and restore the file. Each command mu
 | 17 | `ParkFilter`: import `parseFilters` in the script (the size commands) |
 | 18 | `sitemap.xml.ts`: add `/parks/?c=Tampa` (`pnpm build && pnpm check:baseline`) |
 | 19 | `Base.astro`: add `?c=Tampa` to the canonical link (the canonical command in the spec) |
+
+Faults of decision 11, in the same way:
+
+| # | Fault |
+| --- | --- |
+| 20 | `ParkMap`: do not call `showPins` |
+| 21 | `ParkMap`: do not wait for the end of a zoom |
+| 22 | `ParkPreview`: call `panToPin` also without a pin |
+| 23 | `ParkMap`: use a late position of the visitor |
+| 24 | `show-pins.ts`: move also when all pins are visible |
+| 25 | `show-pins.ts`: ignore reduced motion |
+| 26 | `show-pins.ts`: ignore the bar and the zoom buttons |
+| 27 | `show-pins.ts`: ignore an open panel |
+| 28 | `ShareScript`: copy the link after `InvalidStateError` |
+| 29 | `FilterFields`: use `ps-4 pe-10` for the City field |
+| 30 | `ParkFilter`: do not change the white space of the search |
+| 31 | `filters.ts`: do not change the white space of the search (`pnpm test`) |
+| 32 | `FilterFields`: remove the space while a person types |
+| 33 | `ParkCard`: remove the street from `data-text` |
 
 ## Risks / Trade-offs
 

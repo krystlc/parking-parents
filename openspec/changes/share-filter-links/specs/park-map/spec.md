@@ -1,3 +1,36 @@
+## ADDED Requirements
+
+### Requirement: The map shows the matching parks after a filter change
+After each change of the filters, all matching parks SHALL be in view. If a matching pin is not fully visible, the map SHALL move to all matching pins, with the space at the edges and the zoom limit of the first view. If all are visible, or if no park matches, the map SHALL NOT move. A pin below the bar or the zoom buttons is not visible. An open sheet or preview also covers pins, when it leaves space for them. A move by the visitor SHALL NOT start a move of the map.
+
+#### Scenario: Different city
+- **WHEN** a browser test opens the map with each of Tampa, Largo, Thonotosassa and All cities, and selects each other choice, at 390 and 1280 pixels
+- **THEN** each matching park has a pin in the map or is in the number of a cluster, and no control covers it
+
+#### Scenario: Search
+- **WHEN** a person types a search fast, deletes it and types a different one, or removes a search
+- **THEN** the map shows all parks of the last text
+
+#### Scenario: No move
+- **WHEN** all parks are in view, and a person selects "Tampa" and then "Rubber Flooring"
+- **THEN** the map does not move
+
+#### Scenario: Move by the visitor
+- **WHEN** a person drags the map away from all parks and selects "Zoom in"
+- **THEN** the map stays there until the next filter change
+
+#### Scenario: Open preview
+- **WHEN** a person opens the preview of Highland Recreation Complex at 1280 pixels and selects a different city
+- **THEN** the preview stays open, the matching pins are not below it, and the map does not go back to Highland Recreation Complex
+
+#### Scenario: Filter sheet
+- **WHEN** a person selects a city in the open sheet at 1000 pixels, and at 390 pixels
+- **THEN** at 1000 pixels the pins are next to the sheet, and at 390 pixels, where the sheet leaves no space, they are visible after the sheet closes
+
+#### Scenario: Reduced motion
+- **WHEN** the system asks for reduced motion
+- **THEN** the map goes to the parks without an animation
+
 ## MODIFIED Requirements
 
 ### Requirement: Filters

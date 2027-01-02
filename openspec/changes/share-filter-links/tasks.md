@@ -22,3 +22,12 @@ One PR. The groups are in sequence. No task deploys. Start from the commit of th
 - [x] 4.2 Run the size commands. Verify: the results are in the limits, and fault 17 breaks a limit.
 - [x] 4.3 Look at `/?t=paved&q=park` and `/parks/?c=Tampa&r=true` at 320, 390, 1024 x 768 and 1440 pixels, light and dark, and with the sheet open at 390. Verify: pictures for the owner, outside the repository.
 - [x] 4.4 Run `pnpm verify` and `openspec validate share-filter-links --strict` on a clean copy. Verify: exit code 0 for both.
+
+## 5. Corrections after the independent check
+
+- [x] 5.1 Move the map to the matching parks (decision 11). Verify: `map-view.test.ts` passes, and fails with faults 20 to 27.
+- [x] 5.2 Ignore a second click while the share sheet is open. Verify: the new test fails with fault 28.
+- [x] 5.3 Show the full city name with large text. Verify: the width test fails with fault 29.
+- [x] 5.4 Ignore extra white space in a search. Verify: the new tests fail with faults 30, 31 and 32.
+- [x] 5.5 Add a test of a search for a street. Verify: it fails with fault 33.
+- [x] 5.6 Run `pnpm verify` on a clean copy, and the new tests in WebKit. Verify: exit code 0.
