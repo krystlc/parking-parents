@@ -135,13 +135,18 @@ test.describe("share button", () => {
   const button = (page: Page) => page.locator("button[data-share]");
 
   /** Replaces the two functions of the browser, and records their data and each text of the button. */
-  const replace = (page: Page, share: "none" | "done" | "AbortError" | "DataError", copy: "done" | "rejected" | "pending") =>
+  const replace = (page: Page, share: "none" | "done" | "AbortError" | "DataError" | "open", copy: "done" | "rejected" | "pending") =>
     page.addInitScript(
       ([share, copy]) => {
         const log = { shared: [] as ShareData[], copied: [] as string[], texts: [] as string[] };
         Object.assign(window, { log });
         const shareFunction = async (data: ShareData) => {
           log.shared.push(data);
+          if (share === "open") {
+            // The sheet of the first click stays open
+            if (log.shared.length > 1) throw new DOMException("", "InvalidStateError");
+            await new Promise(() => {});
+          }
           if (share !== "done") throw new DOMException("", share);
         };
         Object.defineProperty(navigator, "share", { value: share === "none" ? undefined : shareFunction });
@@ -218,6 +223,18 @@ test.describe("share button", () => {
     await page.waitForTimeout(300);
     const { shared, copied, texts } = await log(page);
     expect(shared).toHaveLength(1);
+    expect(copied).toEqual([]);
+    expect(texts).not.toContain("Link copied");
+    await expect(button(page)).toHaveText("Share this list");
+  });
+
+  test("does nothing on a second click while the share sheet is open", async ({ page }) => {
+    await replace(page, "open", "done");
+    await page.goto("/");
+    await button(page).click();
+    await button(page).click();
+    await page.waitForTimeout(300);
+    const { copied, texts } = await log(page);
     expect(copied).toEqual([]);
     expect(texts).not.toContain("Link copied");
     await expect(button(page)).toHaveText("Share this list");

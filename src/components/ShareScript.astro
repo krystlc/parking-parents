@@ -15,7 +15,8 @@
       // Without a share sheet, this is a `TypeError`
       return await navigator.share({ title: document.title, text: button.dataset.share, url });
     } catch (error) {
-      if ((error as Error).name === "AbortError") return; // The person closed the share sheet
+      // The person closed the share sheet, or it is still open from the last click
+      if (["AbortError", "InvalidStateError"].includes((error as Error).name)) return;
     }
     const label = button.querySelector("[aria-live]")!;
     try {
