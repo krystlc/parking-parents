@@ -23,6 +23,7 @@ test.describe("the two pages", () => {
     ["?t=rubber", 0],
     ["?q=HIGHLAND", 1],
     ["?q=park&c=Tampa&f=true", 2],
+    ["?q=Bruce+B", 1], // Only in the street of Flatwoods Park
     ["?q=++Cross+%0A++Creek%09", 1],
     ["?q=+%0A+", 5],
   ] as const) {
