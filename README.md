@@ -114,7 +114,7 @@ A merge does not deploy the Worker. [`docs/cutover.md`](docs/cutover.md) has the
 pnpm deploy:dry
 ```
 
-A second Worker can show the site at a test address, without the newsletter. `pnpm build:preview` makes its files in `dist-preview/`, and `pnpm deploy:dry` also packages it. [The preview steps](docs/cutover.md#preview-at-a-test-address) have the deploy, the update and the removal.
+A second Worker can show the site at a test address, without the newsletter. `pnpm build:preview` makes its files in `dist-preview/`, and `pnpm deploy:dry` also packages it. [The preview steps](docs/cutover.md#preview-at-a-test-address) have the deploy (`pnpm deploy:preview`), the update and the removal (`pnpm delete:preview`).
 
 ## Checks
 

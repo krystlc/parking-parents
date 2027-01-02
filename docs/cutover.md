@@ -2,7 +2,7 @@
 
 This list moves `https://parkingparents.com` from the old host to the Cloudflare Worker. The reasons are in the migration plan in [`design.md`](../openspec/changes/refactor-to-astro/design.md), which also names the old host.
 
-A person with access to the accounts does these steps. No script and no check in this repository makes a deploy.
+A person with access to the accounts does these steps. No check in this repository makes a deploy, and the only script that does is `pnpm deploy:preview`, for the preview.
 
 ## Preview at a test address
 
@@ -18,18 +18,17 @@ The preview is a second Worker, `parking-parents-preview`. It has the site witho
    git status --short
    ```
 
-3. Log in. A person must do this in a browser. Then make sure that the account is correct. If there is more than one account, set `CLOUDFLARE_ACCOUNT_ID` in the shell, and not in a file.
+3. Log in. A person must do this in a browser. Then make sure that the account is correct. If there is more than one account, set `CLOUDFLARE_ACCOUNT_ID` in the shell, and not in a file. wrangler also reads an account and a token from a `.env` file in this folder, and sends the token to Cloudflare, so make sure that no such file has them.
 
    ```bash
    pnpm exec wrangler login
    pnpm exec wrangler whoami
    ```
 
-4. Build and deploy. Always give `--config`: without it, the command is a deploy of the real site.
+4. Build, examine and deploy. This command makes a new `dist-preview`, and always uses the preview Worker. It stops if a path, the `noindex` rule or the build is not correct. To try it without a deploy, add `--dry-run`.
 
    ```bash
-   pnpm build:preview
-   pnpm exec wrangler deploy --config wrangler.preview.jsonc
+   pnpm deploy:preview
    ```
 
 5. Check the address that the command prints. These commands only read.
@@ -54,10 +53,10 @@ The preview is a second Worker, `parking-parents-preview`. It has the site witho
 
 **Update:** a merge does not change the preview. After each merge, do steps 2, 4 and 5.
 
-**Remove:** do this after step 7 of the launch, or at any time. Without a terminal, wrangler does not wait for an answer and deletes immediately. Read the name in the command first.
+**Remove:** do this after step 7 of the launch, or at any time. The command shows the name of the Worker, and you must write that name. Without a terminal, it stops.
 
 ```bash
-pnpm exec wrangler delete --config wrangler.preview.jsonc
+pnpm delete:preview
 ```
 
 ## Before the merge

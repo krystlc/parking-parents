@@ -51,8 +51,8 @@ At the launch, the domain goes to the Worker `parking-parents`, and not to the p
 ### 2. Newsletter off in the build
 
 - `"build:preview": "astro build --mode preview --outDir dist-preview"`.
-- `Footer.astro` shows the card only when `import.meta.env.MODE !== "preview"`. The full card goes away, with no text in its place (question 2).
-- A mode is a part of the command. An environment variable was rejected: one that stays in a shell could remove the form from the real site.
+- `Footer.astro` shows the card only when `__NEWSLETTER__` is true. `astro.config.ts` sets it from the mode of the command. The full card goes away, with no text in its place (question 2).
+- `--mode` is a part of the command, and no variable of the computer changes it. `import.meta.env.MODE` was rejected: `MODE` in the shell or in `.env` replaces its value, and could remove the form from the real site. `check:baseline` also counts the forms in the real build.
 - `dist-preview/_astro/` still has the script file of the form. No page loads it. Accepted.
 - `POST /api/newsletter` gives 405 and `GET` gives 404, both from the static files.
 - Add `dist-preview` to `.gitignore` and to `exclude` in `tsconfig.json`.
@@ -111,18 +111,17 @@ The preview is a second Worker, `parking-parents-preview`. It has the site witho
    git status --short
    ```
 
-3. Log in. A person must do this in a browser. Then make sure that the account is correct. If there is more than one account, set `CLOUDFLARE_ACCOUNT_ID` in the shell, and not in a file.
+3. Log in. A person must do this in a browser. Then make sure that the account is correct. If there is more than one account, set `CLOUDFLARE_ACCOUNT_ID` in the shell, and not in a file. wrangler also reads an account and a token from a `.env` file in this folder, and sends the token to Cloudflare, so make sure that no such file has them.
 
    ```bash
    pnpm exec wrangler login
    pnpm exec wrangler whoami
    ```
 
-4. Build and deploy. Always give `--config`: without it, the command is a deploy of the real site.
+4. Build, examine and deploy. This command makes a new `dist-preview`, and always uses the preview Worker. It stops if a path, the `noindex` rule or the build is not correct. To try it without a deploy, add `--dry-run`.
 
    ```bash
-   pnpm build:preview
-   pnpm exec wrangler deploy --config wrangler.preview.jsonc
+   pnpm deploy:preview
    ```
 
 5. Check the address that the command prints. These commands only read.
@@ -147,10 +146,10 @@ The preview is a second Worker, `parking-parents-preview`. It has the site witho
 
 **Update:** a merge does not change the preview. After each merge, do steps 2, 4 and 5.
 
-**Remove:** do this after step 7 of the launch, or at any time. Without a terminal, wrangler does not wait for an answer and deletes immediately. Read the name in the command first.
+**Remove:** do this after step 7 of the launch, or at any time. The command shows the name of the Worker, and you must write that name. Without a terminal, it stops.
 
 ```bash
-pnpm exec wrangler delete --config wrangler.preview.jsonc
+pnpm delete:preview
 ```
 ````
 
@@ -192,7 +191,7 @@ Seed one fault at a time, run the command, and restore the file. Each command mu
 | --- | --- | --- |
 | 1 | `Footer.astro`: show the card always | E2E |
 | 2 | `package.json`: remove `--mode preview` from `build:preview` | E2E |
-| 3 | `Footer.astro`: use `===` and not `!==` | E2E |
+| 3 | `astro.config.ts`: use `===` and not `!==` | E2E |
 | 4 | `public/_headers`: use `/*` and not the host rule | E2E |
 | 5 | Delete `public/_headers` | E2E |
 | 6 | `wrangler.preview.jsonc`: remove `not_found_handling` | E2E |
@@ -204,7 +203,7 @@ Seed one fault at a time, run the command, and restore the file. Each command mu
 
 ## Risks / Trade-offs
 
-- [A person forgets `--config`] → Before the secrets exist, wrangler stops. After the launch, it is a deploy of the real site from `dist`. The steps give the full command.
+- [A person uses wrangler without `--config`] → After the launch, this changes or deletes the real site. The preview steps use only `pnpm deploy:preview` and `pnpm delete:preview`, which always name the preview.
 - [The preview becomes old] → The update is three commands. An automatic deploy is in the follow-up list.
 - [A person sends the test address to others] → Question 1, and remove the preview at the launch.
 
