@@ -14,8 +14,8 @@ interface Sides {
 }
 
 /**
- * Moves the map to all pins, but only when a pin is not fully visible. The bar, the zoom buttons and an open panel can
- * cover a pin. On a phone, the filter sheet leaves no space. Then the pins are visible after the sheet closes.
+ * Moves the map to all pins, but only when a pin is not fully visible. The bar, the zoom buttons, the attribution and
+ * an open panel can cover a pin. On a phone, the filter sheet leaves no space. Then the pins are visible after the sheet closes.
  */
 export function showPins(map: LeafletMap, positions: LatLngTuple[]) {
   // Leaflet sees only a change of the window, and large text also changes the size of the map
@@ -31,7 +31,8 @@ export function showPins(map: LeafletMap, positions: LatLngTuple[]) {
   };
   const bar = [...container.parentElement!.querySelector("[data-map-bar]")!.children].map(boxOf);
   const zoomButtons = boxOf(container.querySelector(".leaflet-control-zoom")!);
-  const covers = [...bar, zoomButtons];
+  const attribution = boxOf(container.querySelector(".leaflet-control-attribution")!);
+  const covers = [...bar, zoomButtons, attribution];
 
   // The position is the tip of the pin
   const side = pinWidth / 2 + SPACE;
@@ -39,8 +40,10 @@ export function showPins(map: LeafletMap, positions: LatLngTuple[]) {
     left: Math.max(EDGE, zoomButtons.right + side),
     top: Math.max(EDGE, ...bar.map(({ bottom }) => bottom + pinHeight + SPACE)),
     right: EDGE,
-    bottom: EDGE,
+    bottom: Math.max(EDGE, height - attribution.top + SPACE),
   };
+  const hasRoom = (area: Sides, room: number) =>
+    width - area.left - area.right >= room && height - area.top - area.bottom >= room;
 
   const panel = document.querySelector<HTMLElement>("[role=dialog][data-state=open]");
   if (panel) {
@@ -50,7 +53,7 @@ export function showPins(map: LeafletMap, positions: LatLngTuple[]) {
     const box = { left, top, right: left + panel.offsetWidth, bottom: top + panel.offsetHeight };
     const next =
       panel.offsetTop === 0 ? { ...free, left: box.right + side } : { ...free, bottom: height - box.top + SPACE };
-    if (width - next.left - next.right >= MIN_ROOM && height - next.top - next.bottom >= MIN_ROOM) {
+    if (hasRoom(next, MIN_ROOM)) {
       free = next;
       covers.push(box);
     }
@@ -84,7 +87,12 @@ export function showPins(map: LeafletMap, positions: LatLngTuple[]) {
     };
   };
   let view = fit({ left: EDGE, top: EDGE, right: EDGE, bottom: EDGE });
-  if (view.pins.some(isHidden)) view = fit(free);
+  const hidden = view.pins.filter(isHidden).length;
+  // On a very small map, the controls leave no free area, or it does not help. Then the first view stays.
+  if (hidden > 0 && hasRoom(free, pinHeight)) {
+    const next = fit(free);
+    if (next.pins.filter(isHidden).length < hidden) view = next;
+  }
   map.setView(
     view.center,
     view.zoom,

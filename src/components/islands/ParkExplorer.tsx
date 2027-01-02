@@ -16,16 +16,20 @@ export default function ParkExplorer({ parks }: { parks: MapPark[] }) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [selected, setSelected] = useState<{ slug: string; marker: HTMLElement | undefined }>();
 
-  const matches = useMemo(() => parks.filter((park) => matchesFilters(park, filters)), [parks, filters]);
+  // Equal for a search with one more space. Then `matches` stays the same, and the map does not move.
+  const query = filterQuery(filters);
+  const matches = useMemo(() => {
+    const active = parseFilters(query, cities);
+    return parks.filter((park) => matchesFilters(park, active));
+  }, [parks, cities, query]);
 
   useEffect(() => {
-    const query = filterQuery(filters);
     history.replaceState(history.state, "", location.pathname + query);
     // The link to the home page is outside this island. The links of the map to other sites can also have the path `/`.
     for (const link of document.links) {
       if (link.origin === location.origin && link.pathname === "/") link.href = `/${query}`;
     }
-  }, [filters]);
+  }, [query]);
 
   const openPreview = useCallback((slug: string, marker: HTMLElement | undefined) => {
     setSelected({ slug, marker });

@@ -31,3 +31,4 @@ One PR. The groups are in sequence. No task deploys. Start from the commit of th
 - [x] 5.4 Ignore extra white space in a search. Verify: the new tests fail with faults 30, 31 and 32.
 - [x] 5.5 Add a test of a search for a street. Verify: it fails with fault 33.
 - [x] 5.6 Run `pnpm verify` on a clean copy, and the new tests in WebKit. Verify: exit code 0.
+- [x] 5.7 Count the attribution as a cover, do not move the map for a space, and test the right and bottom edges. Verify: `map-view.test.ts` fails with faults 34, 35 and 36.

@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The map shows the matching parks after a filter change
-After each change of the filters, all matching parks SHALL be in view. If a matching pin is not fully visible, the map SHALL move to all matching pins, with the space at the edges and the zoom limit of the first view. If all are visible, or if no park matches, the map SHALL NOT move. A pin below the bar or the zoom buttons is not visible. An open sheet or preview also covers pins, when it leaves space for them. A move by the visitor SHALL NOT start a move of the map.
+After each change of the filters, all matching parks SHALL be in view. If a matching pin is not fully visible, the map SHALL move to all matching pins, with the space at the edges and the zoom limit of the first view. If all are visible, or if no park matches, the map SHALL NOT move. A pin below the bar, the zoom buttons or the attribution is not visible. An open sheet or preview also covers pins, when it leaves space for them. A move by the visitor SHALL NOT start a move of the map.
 
 #### Scenario: Different city
 - **WHEN** a browser test opens the map with each of Tampa, Largo, Thonotosassa and All cities, and selects each other choice, at 390 and 1280 pixels
@@ -17,7 +17,11 @@ After each change of the filters, all matching parks SHALL be in view. If a matc
 
 #### Scenario: Move by the visitor
 - **WHEN** a person drags the map away from all parks and selects "Zoom in"
-- **THEN** the map stays there until the next filter change
+- **THEN** the map stays there until the next filter change. A space at the end of the search is not a filter change.
+
+#### Scenario: Attribution with large text
+- **WHEN** a browser test opens `/parks/?c=Largo` at 320 x 640 pixels with a text size of 200% and selects "All cities"
+- **THEN** no pin is below the attribution, and the map does not move again
 
 #### Scenario: Open preview
 - **WHEN** a person opens the preview of Highland Recreation Complex at 1280 pixels and selects a different city

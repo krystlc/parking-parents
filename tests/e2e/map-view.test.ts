@@ -25,7 +25,7 @@ async function expectAllVisible(page: Page, count: number) {
     const numbers = await clusters(page).allTextContents();
     expect((await pins(page).count()) + numbers.reduce((sum, text) => sum + Number(text), 0)).toBe(count);
     const map = await boxOf(page.locator(".leaflet-container"));
-    const covers = page.locator("[data-map-bar] > *, .leaflet-control-zoom, [role=dialog]");
+    const covers = page.locator("[data-map-bar] > *, .leaflet-control-zoom, .leaflet-control-attribution, [role=dialog]");
     const boxes = await Promise.all((await covers.all()).map(boxOf));
     for (const marker of await page.locator(".leaflet-marker-icon").all()) {
       const box = await boxOf(marker);
@@ -135,6 +135,50 @@ for (const width of [390, 1280]) {
       await change(page, () => page.getByRole("checkbox", { name: "Restrooms" }).check());
       await expectAllVisible(page, 4);
     });
+
+    test("does not move after a space in the search", async ({ page }) => {
+      await page.goto("/parks/?q=park");
+      await expectAllVisible(page, 4);
+      await dragAway(page);
+      // The map continues to move after a fast drag
+      await expect(page.locator(".leaflet-map-pane")).not.toHaveClass(/leaflet-pan-anim/);
+      await page.waitForTimeout(100);
+      await watch(page);
+      await page.waitForTimeout(300);
+      expect((await moves(page)).moved).toBe(false);
+      await change(page, async () => {
+        await page.getByLabel("Search").press("End");
+        await page.keyboard.type(" ");
+        await expect(page.getByLabel("Search")).toHaveValue("park ");
+      });
+      await page.waitForTimeout(500);
+      await expect(page.locator(".leaflet-marker-icon")).toHaveCount(0);
+      expect((await moves(page)).moved).toBe(false);
+      await change(page, () => page.getByRole("checkbox", { name: "Restrooms" }).check());
+      await expectAllVisible(page, 3);
+    });
+
+    for (const edge of ["right", "bottom"] as const) {
+      test(`shows the parks that are off the ${edge} edge`, async ({ page }) => {
+        await page.goto("/parks/");
+        await expectAllVisible(page, 5);
+        const map = await boxOf(page.locator(".leaflet-container"));
+        // Free of pins and controls
+        const [x, y] = [map.x + 20, map.y + 130];
+        const [endX, endY] = edge === "right" ? [map.x + map.width - 10, y] : [x, map.y + map.height - 30];
+        for (let step = 0; (await page.locator(".leaflet-marker-icon").count()) > 0 && step < 4; step++) {
+          await page.mouse.move(x, y);
+          await page.mouse.down();
+          await page.mouse.move(endX, endY, { steps: 5 });
+          await page.waitForTimeout(200); // Without it, the map continues to move after the drag
+          await page.mouse.up();
+          await page.waitForTimeout(100);
+        }
+        await expect(page.locator(".leaflet-marker-icon")).toHaveCount(0);
+        await change(page, () => page.getByRole("checkbox", { name: "Restrooms" }).check());
+        await expectAllVisible(page, 4);
+      });
+    }
 
     test("does not animate with reduced motion", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
@@ -275,4 +319,31 @@ test("moves a pin that is below the count, the Filter button or the zoom buttons
     await change(page, () => page.getByRole("checkbox", { name: "Fully Fenced-In" }).check());
     await expectAllVisible(page, 1);
   }
+});
+
+test("shows no pin below the attribution with large text, and then stays", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/parks/?c=Largo");
+  await page.addStyleTag({ content: "html { font-size: 200% }" });
+  await page.evaluate(() => document.fonts.ready);
+  await change(page, () => city(page).selectOption(""));
+  await expectAllVisible(page, 5);
+  await page.waitForTimeout(400);
+  await watch(page);
+  await change(page, () => page.getByRole("checkbox", { name: "Restrooms" }).check());
+  await page.waitForTimeout(400);
+  expect((await moves(page)).moved).toBe(false);
+});
+
+test("does not continue to move on a small map with a high attribution", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 420 });
+  await page.goto("/parks/?c=Largo");
+  await page.addStyleTag({ content: "html { font-size: 200% } .leaflet-control-attribution { height: 150px }" });
+  await change(page, () => city(page).selectOption(""));
+  await expect(status(page)).toHaveText("5 of 5 parks");
+  await page.waitForTimeout(800);
+  await watch(page);
+  await page.waitForTimeout(800);
+  expect((await moves(page)).moved).toBe(false);
+  await expect(page.locator(".leaflet-marker-icon").first()).toBeAttached();
 });

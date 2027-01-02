@@ -124,6 +124,8 @@ New tests go into `filters.test.ts`, `home.test.ts` and `map.test.ts`, and a new
 
 - `showPins` (`src/lib/show-pins.ts`) runs only when the filters change. First it examines each matching pin. If all are visible, it does nothing.
 - It uses the 50 pixels and the zoom limit of the first view. If a control or a panel then covers a pin, it uses the free area. The first view has the same correction.
+- The attribution is also a control. On a very small map without a free area, the view with 50 pixels stays. One filter change starts one move at most, so there is no loop.
+- The matching parks depend on the query string. A space at the end of the search does not change it, so the map does not move.
 - A panel counts only when it leaves 120 x 120 pixels. The sheet of a phone leaves about 60 pixels. There, the map uses its full size, and the pins are visible after the sheet closes.
 - Leaflet ignores a new view during the animation of a zoom. The move then waits for `moveend`.
 - `panToPin` does nothing when the park of the preview has no pin. Without this, each zoom takes the map back to that park.
@@ -185,6 +187,9 @@ Faults of decision 11, in the same way:
 | 31 | `filters.ts`: do not change the white space of the search (`pnpm test`) |
 | 32 | `FilterFields`: remove the space while a person types |
 | 33 | `ParkCard`: remove the street from `data-text` |
+| 34 | `show-pins.ts`: ignore the attribution |
+| 35 | `ParkExplorer`: calculate `matches` again for each typed space |
+| 36 | `show-pins.ts`: ignore the right edge, the bottom edge, or the two |
 
 ## Risks / Trade-offs
 
