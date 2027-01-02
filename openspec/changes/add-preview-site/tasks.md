@@ -9,9 +9,9 @@ One PR. No task deploys, logs in to Cloudflare, or sends a request to Resend. St
 
 ## 2. Tests
 
-- [ ] 2.1 Write `wrangler-config.test.ts`. Verify: it passes, and fails with faults 7 to 11.
-- [ ] 2.2 Add the second server and write `preview.test.ts`. Verify: it passes, and fails with faults 1 to 6.
-- [ ] 2.3 Add the preview to `verify` and `deploy:dry`. Verify: `pnpm deploy:dry` prints `--dry-run: exiting now.` two times.
+- [x] 2.1 Write `wrangler-config.test.ts`. Verify: it passes, and fails with faults 7 to 11.
+- [x] 2.2 Add the second server and write `preview.test.ts`. Verify: it passes, and fails with faults 1 to 6.
+- [x] 2.3 Add the preview to `verify` and `deploy:dry`. Verify: `pnpm deploy:dry` prints `--dry-run: exiting now.` two times.
 
 ## 3. Documents
 
