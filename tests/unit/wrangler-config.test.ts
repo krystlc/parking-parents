@@ -16,6 +16,17 @@ describe("Wrangler configurations", () => {
     expect(site.secrets.required).toEqual(["RESEND_API_KEY", "RESEND_AUDIENCE_ID"]);
   });
 
+  it("has no account, because the repository is public", () => {
+    expect(site).not.toHaveProperty("account_id");
+    expect(preview).not.toHaveProperty("account_id");
+  });
+
+  it("hides only the workers.dev addresses from search engines", () => {
+    expect(readFileSync("public/_headers", "utf8")).toBe(
+      "https://:version.:subdomain.workers.dev/*\n  X-Robots-Tag: noindex\n",
+    );
+  });
+
   it("keeps the preview apart from the site", () => {
     expect(site.name).toBe("parking-parents");
     expect(preview.name).toBe("parking-parents-preview");
