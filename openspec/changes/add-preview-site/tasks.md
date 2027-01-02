@@ -19,5 +19,5 @@ One PR. No task deploys, logs in to Cloudflare, or sends a request to Resend. St
 
 ## 4. Checks
 
-- [ ] 4.1 Look at `/`, `/kit/` and a park page of the preview at 390, 1024 and 1440 pixels. Verify: the footer has no empty band and no hole in the rail. Put pictures for the owner outside the repository.
-- [ ] 4.2 Run `pnpm verify` and `openspec validate add-preview-site --strict` on a clean copy. Verify: exit code 0 for both.
+- [x] 4.1 Look at `/`, `/kit/` and a park page of the preview at 390, 1024 and 1440 pixels. Verify: the footer has no empty band and no hole in the rail. Put pictures for the owner outside the repository.
+- [x] 4.2 Run `pnpm verify` and `openspec validate add-preview-site --strict` on a clean copy. Verify: exit code 0 for both.
