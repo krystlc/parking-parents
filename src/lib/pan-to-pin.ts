@@ -2,7 +2,8 @@ import type { LatLngExpression, Map as LeafletMap } from "leaflet";
 
 /** Width and height in pixels. */
 export const PIN_SIZE: [number, number] = [25, 41];
-const SPACE = 8;
+/** The space around a pin in pixels. */
+export const SPACE = 8;
 /** A lower panel is not usable. On such a screen, the map has no free part for the pin. */
 const MIN_PANEL_HEIGHT = 96;
 

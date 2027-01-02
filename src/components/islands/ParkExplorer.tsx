@@ -58,6 +58,7 @@ export default function ParkExplorer({ parks }: { parks: MapPark[] }) {
         open={previewOpen}
         onClose={() => setPreviewOpen(false)}
         park={parks.find((park) => park.slug === selected?.slug)}
+        hasPin={matches.some((park) => park.slug === selected?.slug)}
         marker={selected?.marker}
         map={map}
         wide={wide}
